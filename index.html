@@ -1326,6 +1326,9 @@
         top: 12px;
         right: 12px;
       }
+      .sb-select, .free-select {
+        font-size: 16px;
+      }
       .card {
         padding: 14px;
         border-radius: 18px;
@@ -1817,9 +1820,11 @@
         peakActivity: null,
         bgType: null,      // 'video' | 'image' | null
         bgEl: null,
+        bgUrl: null,
         bgStart: 0,
         keepAudio: false,
         lastBlob: null,
+        lastUrl: null,
         lastExt: "mp4",
         snapGuides: { x: null, y: null },
       };
@@ -2372,15 +2377,16 @@
           drawRoutePolyline(c, state.peakActivity.points, w / 2, rCenterY, rRadius, 1, activeColor, 8 + pulse * 4, true);
         }
 
-        // Count-up KPIs
+        // Count-up KPIs (adaptive vertical spacing for 9:16 vs 3:4)
+        const is34 = h < 1600;
         const shownDist = totals.distKm * prog;
         const shownRuns = Math.round(totals.count * prog);
         const shownTime = totals.timeSec * prog;
         const shownElev = totals.elevM * prog;
 
         c.fillStyle = ink;
-        c.font = `800 116px "Anton", "Bricolage Grotesque", sans-serif`;
-        c.fillText(formatDist(shownDist).toUpperCase(), w / 2, h * 0.715);
+        c.font = `800 ${is34 ? 96 : 116}px "Anton", "Bricolage Grotesque", sans-serif`;
+        c.fillText(formatDist(shownDist).toUpperCase(), w / 2, h * (is34 ? 0.695 : 0.715));
 
         // 3 Mini KPI Columns
         const cols = [
@@ -2388,34 +2394,34 @@
           { lbl: "MOVING TIME", val: formatTime(shownTime) },
           { lbl: "ELEVATION", val: `+${Math.round(shownElev)}m` },
         ];
-        const colY = h * 0.775;
+        const colY = h * (is34 ? 0.745 : 0.775);
         cols.forEach((col, i) => {
           const cx = w * (0.22 + i * 0.28);
           c.fillStyle = subInk;
           c.font = `700 22px "IBM Plex Mono", monospace`;
           c.fillText(col.lbl, cx, colY);
           c.fillStyle = ink;
-          c.font = `700 38px "Oswald", sans-serif`;
-          c.fillText(col.val, cx, colY + 46);
+          c.font = `700 ${is34 ? 34 : 38}px "Oswald", sans-serif`;
+          c.fillText(col.val, cx, colY + (is34 ? 40 : 46));
         });
 
         // Weather pill if enabled
         if (state.weatherOn) {
           c.fillStyle = subInk;
-          c.font = `700 22px "IBM Plex Mono", monospace`;
-          c.fillText(`PEAK DAY • ${state.weatherText}`, w / 2, h * 0.835);
+          c.font = `700 21px "IBM Plex Mono", monospace`;
+          c.fillText(`PEAK DAY • ${state.weatherText}`, w / 2, is34 ? h - 224 : h * 0.835);
         }
 
-        // Quote & Bottom (~220px safe zone from bottom)
+        // Quote & Bottom (~220px safe zone on 9:16, ~140px on 3:4)
         if (state.quote.trim()) {
           c.fillStyle = subInk;
-          c.font = `600 27px "Be Vietnam Pro", sans-serif`;
-          c.fillText(`“${state.quote.trim()}”`, w / 2, h - 255);
+          c.font = `600 ${is34 ? 24 : 27}px "Be Vietnam Pro", sans-serif`;
+          c.fillText(`“${state.quote.trim()}”`, w / 2, is34 ? h - 178 : h - 255);
         }
         if (state.bottomLine.trim()) {
           c.fillStyle = ink;
-          c.font = `700 26px "IBM Plex Mono", monospace`;
-          c.fillText(state.bottomLine.trim().toUpperCase(), w / 2, h - 205);
+          c.font = `700 ${is34 ? 23 : 26}px "IBM Plex Mono", monospace`;
+          c.fillText(state.bottomLine.trim().toUpperCase(), w / 2, is34 ? h - 134 : h - 205);
         }
       }
 
@@ -2514,20 +2520,21 @@
           c.restore();
         }
 
-        // Cumulative Bottom Stats (~220px safe zone)
+        // Cumulative Bottom Stats (adaptive for 9:16 vs 3:4)
+        const is34 = h < 1600;
         const prog = Math.min(1, t / 25.5);
         c.fillStyle = "#111111";
-        c.font = `800 94px "Anton", sans-serif`;
-        c.fillText(formatDist(totals.distKm * prog).toUpperCase(), w / 2, h - 320);
+        c.font = `800 ${is34 ? 80 : 94}px "Anton", sans-serif`;
+        c.fillText(formatDist(totals.distKm * prog).toUpperCase(), w / 2, is34 ? h - 235 : h - 320);
 
         c.fillStyle = "rgba(17,17,17,0.65)";
-        c.font = `700 26px "IBM Plex Mono", monospace`;
-        c.fillText(`${Math.round(totals.count * prog)} RUNS • ${formatTime(totals.timeSec * prog)} • +${Math.round(totals.elevM * prog)}M`, w / 2, h - 265);
+        c.font = `700 ${is34 ? 23 : 26}px "IBM Plex Mono", monospace`;
+        c.fillText(`${Math.round(totals.count * prog)} RUNS • ${formatTime(totals.timeSec * prog)} • +${Math.round(totals.elevM * prog)}M`, w / 2, is34 ? h - 185 : h - 265);
 
         if (state.bottomLine.trim()) {
           c.fillStyle = "#111111";
-          c.font = `700 25px "IBM Plex Mono", monospace`;
-          c.fillText(state.bottomLine.trim().toUpperCase(), w / 2, h - 210);
+          c.font = `700 ${is34 ? 22 : 25}px "IBM Plex Mono", monospace`;
+          c.fillText(state.bottomLine.trim().toUpperCase(), w / 2, is34 ? h - 135 : h - 210);
         }
       }
 
@@ -2769,10 +2776,19 @@
         const totalFrames = Math.round(state.duration * fps);
         const { w, h } = getCanvasDims();
 
-        const useWebCodecs = typeof VideoEncoder !== "undefined" && typeof VideoFrame !== "undefined" && window.Mp4Muxer && !(state.keepAudio && state.bgType === "video");
+        let webCodecsCodec = null;
+        if (typeof VideoEncoder !== "undefined" && typeof VideoFrame !== "undefined" && window.Mp4Muxer && !(state.keepAudio && state.bgType === "video")) {
+          const candidates = ["avc1.64002a", "avc1.4d002a", "avc1.42002a", "avc1.420028"];
+          for (const codec of candidates) {
+            try {
+              const sup = await VideoEncoder.isConfigSupported({ codec, width: w, height: h, bitrate: 6_500_000, framerate: fps });
+              if (sup?.supported) { webCodecsCodec = codec; break; }
+            } catch (_) {}
+          }
+        }
 
         try {
-          if (useWebCodecs) {
+          if (webCodecsCodec) {
             const muxer = new Mp4Muxer.Muxer({
               target: new Mp4Muxer.ArrayBufferTarget(),
               video: { codec: "avc", width: w, height: h },
@@ -2783,7 +2799,7 @@
               error: (err) => console.error(err),
             });
             encoder.configure({
-              codec: "avc1.420028",
+              codec: webCodecsCodec,
               width: w,
               height: h,
               bitrate: 6_500_000,
@@ -2812,8 +2828,8 @@
             muxer.finalize();
             const blob = new Blob([muxer.target.buffer], { type: "video/mp4" });
             showExportModal(blob, "mp4");
-          } else {
-            // Fallback MediaRecorder
+          } else if (typeof MediaRecorder !== "undefined") {
+            // Fallback MediaRecorder with safe MIME detection
             const stream = canvas.captureStream(fps);
             if (state.keepAudio && state.bgType === "video" && state.bgEl?.captureStream) {
               try {
@@ -2823,9 +2839,10 @@
                 state.bgEl.captureStream().getAudioTracks().forEach((tr) => stream.addTrack(tr));
               } catch (_) {}
             }
-            const mime = MediaRecorder.isTypeSupported("video/mp4") ? "video/mp4" : "video/webm;codecs=vp9";
+            const mimeList = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+            const mime = mimeList.find((m) => MediaRecorder.isTypeSupported(m)) || "";
             const ext = mime.includes("mp4") ? "mp4" : "webm";
-            const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
+            const rec = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 }) : new MediaRecorder(stream);
             const chunks = [];
             rec.ondataavailable = (ev) => { if (ev.data.size) chunks.push(ev.data); };
             const doneP = new Promise((res) => { rec.onstop = res; });
@@ -2845,10 +2862,13 @@
             rec.stop();
             await doneP;
             if (state.bgType === "video" && state.bgEl) { state.bgEl.pause(); state.bgEl.muted = true; }
-            showExportModal(new Blob(chunks, { type: mime }), ext);
+            showExportModal(new Blob(chunks, { type: mime || "video/webm" }), ext);
+          } else {
+            stageTxt.textContent = "Unsupported";
           }
         } catch (err) {
           console.error("Export error:", err);
+          stageTxt.textContent = "Retry";
         } finally {
           state.exporting = false;
           state.playing = wasPlaying;
@@ -2858,11 +2878,12 @@
       }
 
       function showExportModal(blob, ext) {
+        if (state.lastUrl) URL.revokeObjectURL(state.lastUrl);
         state.lastBlob = blob;
         state.lastExt = ext;
-        const url = URL.createObjectURL(blob);
+        state.lastUrl = URL.createObjectURL(blob);
         const vid = document.getElementById("resultVideo");
-        vid.src = url;
+        vid.src = state.lastUrl;
         document.getElementById("resultFormatTag").textContent = `${ext.toUpperCase()} READY`;
         document.getElementById("resultModal").classList.add("show");
       }
@@ -2995,7 +3016,9 @@
       bgInput.addEventListener("change", (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
+        if (state.bgUrl) URL.revokeObjectURL(state.bgUrl);
         const url = URL.createObjectURL(f);
+        state.bgUrl = url;
         if (f.type.startsWith("video/")) {
           const v = document.createElement("video");
           v.src = url; v.muted = true; v.playsInline = true; v.loop = true;
@@ -3076,9 +3099,9 @@
       document.getElementById("exportCoverBtn").addEventListener("click", exportCoverPng);
       document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("resultModal").classList.remove("show"));
       document.getElementById("modalDownloadBtn").addEventListener("click", () => {
-        if (!state.lastBlob) return;
+        if (!state.lastUrl) return;
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(state.lastBlob);
+        a.href = state.lastUrl;
         a.download = `LVrunningrecap-${state.yearFilter}.${state.lastExt}`;
         a.click();
       });

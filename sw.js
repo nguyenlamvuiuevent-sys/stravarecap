@@ -1,4 +1,4 @@
-const CACHE_NAME = "lvrunningrecap-v2";
+const CACHE_NAME = "lvrunningrecap-v3";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
