@@ -318,6 +318,102 @@
       }
     }
 
+
+    /* 4-Step Visible How-To-Use Strip */
+    .howto-grid {
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      text-align: left;
+      animation: heroFadeUp 0.65s var(--ease) 0.46s both;
+    }
+    .howto-card {
+      background: #1E1E1E;
+      border: 1px solid #2A2A2A;
+      border-radius: 16px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .howto-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .howto-num {
+      display: inline-grid;
+      place-items: center;
+      min-width: 28px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: #131313;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .howto-title {
+      font-family: var(--font-head);
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
+    .howto-desc {
+      font-size: 12px;
+      line-height: 1.48;
+      color: #A6A6B0;
+    }
+    .howto-inline-btn {
+      border: none;
+      background: transparent;
+      color: var(--lime);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 0;
+      width: fit-content;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .lang-seg {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-dark-card);
+      border: 1px solid var(--border-dark);
+      border-radius: 999px;
+      padding: 3px;
+      min-height: 36px;
+    }
+    .lang-btn {
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: #9A9AA0;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.16s var(--ease), color 0.16s var(--ease);
+    }
+    .lang-btn.active {
+      background: var(--lime);
+      color: var(--bg-dark);
+    }
+    @media (max-width: 980px) {
+      .howto-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .howto-grid { grid-template-columns: 1fr; gap: 10px; }
+      .lang-btn { min-height: 36px; padding: 0 11px; }
+    }
+
     /* COMPACT TOP HEADER BAR (#131313, ~60px) */
     .topbar {
       position: sticky;
@@ -1099,31 +1195,68 @@
         </div>
         <span class="brand-name">LVrunningrecap</span>
       </div>
-      <a href="#studio" class="tb-pill" style="text-decoration:none;">Studio ↓</a>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="lang-seg" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="vi">VI</button>
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        </div>
+        <a href="#studio" class="tb-pill" style="text-decoration:none;" data-i18n="nav_studio_down">Studio ↓</a>
+      </div>
     </div>
 
     <div class="hero-center">
-      <span class="hero-tagline">STRAVA 2026 • ZERO-BACKEND</span>
+      <span class="hero-tagline" data-i18n="hero_tagline">STRAVA 2026 • ZERO-BACKEND</span>
       <h1 class="hero-h1">
-        <span class="hero-word" style="animation-delay:0.04s">Turn</span>
-        <span class="hero-word" style="animation-delay:0.09s">Your</span>
-        <span class="hero-word accent" style="animation-delay:0.14s">2026 Runs</span>
-        <span class="hero-word" style="animation-delay:0.19s">into</span>
-        <span class="hero-word" style="animation-delay:0.24s">Stunning</span>
-        <span class="hero-word accent" style="animation-delay:0.29s">Reels</span>
+        <span class="hero-word" style="animation-delay:0.04s" data-i18n="hero_h1_a">Turn Your</span>
+        <span class="hero-word accent" style="animation-delay:0.12s" data-i18n="hero_h1_b">2026 Runs</span>
+        <span class="hero-word" style="animation-delay:0.20s" data-i18n="hero_h1_c">into Stunning</span>
+        <span class="hero-word accent" style="animation-delay:0.28s" data-i18n="hero_h1_d">Reels</span>
       </h1>
-      <p class="hero-sub">Upload your Strava .zip, preview Cream / Sphere / Overlay templates, and export 30fps MP4 locally.</p>
+      <p class="hero-sub" data-i18n="hero_sub">Upload your Strava .zip, preview Cream / Sphere / Overlay templates, and export 30fps MP4 locally.</p>
       <div class="hero-cta-row">
         <button type="button" class="hero-btn-primary" id="heroUploadBtn">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>Upload .zip</span>
+          <span data-i18n="btn_upload">Upload .zip</span>
         </button>
         <button type="button" class="hero-btn-sec" id="heroDemoBtn">
-          <span>Try Demo</span>
+          <span data-i18n="btn_try_demo">Try Demo</span>
           <span>↓</span>
         </button>
       </div>
-      <button type="button" class="hero-guide-link" id="heroGuideLink">? How to get your Strava .zip</button>
+      <button type="button" class="hero-guide-link" id="heroGuideLink" data-i18n="hero_guide_link">? How to get your Strava .zip</button>
+    </div>
+
+    <!-- Visible 4-Step How-To-Use Guide -->
+    <div class="howto-grid" aria-label="How to use">
+      <div class="howto-card">
+        <div class="howto-top">
+          <span class="howto-num">01</span>
+          <span class="howto-title" data-i18n="step1_title">Get your Strava .zip</span>
+        </div>
+        <p class="howto-desc" data-i18n="step1_desc">Request your archive on Strava &amp; download the .zip (don't unzip).</p>
+        <button type="button" class="howto-inline-btn" id="howStep1GuideBtn" data-i18n="step1_cta">Open Strava →</button>
+      </div>
+      <div class="howto-card">
+        <div class="howto-top">
+          <span class="howto-num">02</span>
+          <span class="howto-title" data-i18n="step2_title">Upload here</span>
+        </div>
+        <p class="howto-desc" data-i18n="step2_desc">Tap Upload .zip (or Try Demo to preview instantly). Runs 100% locally in your browser.</p>
+      </div>
+      <div class="howto-card">
+        <div class="howto-top">
+          <span class="howto-num">03</span>
+          <span class="howto-title" data-i18n="step3_title">Pick template &amp; edit</span>
+        </div>
+        <p class="howto-desc" data-i18n="step3_desc">Choose Cream, Sphere, or Overlay (custom BG + Keep audio), 9:16 or 3:4, and customize text.</p>
+      </div>
+      <div class="howto-card">
+        <div class="howto-top">
+          <span class="howto-num">04</span>
+          <span class="howto-title" data-i18n="step4_title">Export &amp; post</span>
+        </div>
+        <p class="howto-desc" data-i18n="step4_desc">Tap Export Video (30fps MP4) or Cover PNG, then Download or Share straight to TikTok / Reels.</p>
+      </div>
     </div>
 
     <!-- Pure CSS Seamless 3:4 Template Marquee -->
@@ -1311,14 +1444,18 @@
       </div>
 
       <div class="tb-right">
-        <button type="button" class="tb-pill" id="guideBtn">? Guide</button>
+        <div class="lang-seg" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="vi">VI</button>
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        </div>
+        <button type="button" class="tb-pill" id="guideBtn" data-i18n="btn_guide">? Guide</button>
         <span class="status-pill">
           <span class="status-dot demo" id="statusDot"></span>
           <span id="statusText">DEMO</span>
         </span>
         <button type="button" class="btn-lime" id="uploadTriggerBtn">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>Upload .zip</span>
+          <span data-i18n="btn_upload">Upload .zip</span>
         </button>
         <button type="button" class="btn-demo-ico" id="demoDataBtn" aria-label="Demo" title="Demo">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -1328,9 +1465,9 @@
   </header>
 
   <div class="inapp-banner" id="inAppBanner">
-    <span>Open in Safari / Chrome</span>
+    <span data-i18n="inapp_msg">Open in Safari / Chrome</span>
     <div class="inapp-actions">
-      <button type="button" class="inapp-copy" id="copyLinkBtn">Copy Link</button>
+      <button type="button" class="inapp-copy" id="copyLinkBtn" data-i18n="btn_copy_link">Copy Link</button>
       <button type="button" class="inapp-close" id="dismissBannerBtn" aria-label="Close">✕</button>
     </div>
   </div>
@@ -1360,10 +1497,10 @@
     <aside class="controls-col">
       <!-- 1. Inline KPI Chips -->
       <div class="card stats-strip">
-        <div class="kpi-chip"><span class="kpi-lbl">Runs</span><span class="kpi-val" id="statRuns">0</span></div>
-        <div class="kpi-chip"><span class="kpi-lbl">Distance</span><span class="kpi-val" id="statDist">0 km</span></div>
-        <div class="kpi-chip"><span class="kpi-lbl">Time</span><span class="kpi-val" id="statTime">0h</span></div>
-        <div class="kpi-chip"><span class="kpi-lbl">Elev</span><span class="kpi-val" id="statElev">+0m</span></div>
+        <div class="kpi-chip"><span class="kpi-lbl" data-i18n="stat_runs">Runs</span><span class="kpi-val" id="statRuns">0</span></div>
+        <div class="kpi-chip"><span class="kpi-lbl" data-i18n="stat_dist">Distance</span><span class="kpi-val" id="statDist">0 km</span></div>
+        <div class="kpi-chip"><span class="kpi-lbl" data-i18n="stat_time">Time</span><span class="kpi-val" id="statTime">0h</span></div>
+        <div class="kpi-chip"><span class="kpi-lbl" data-i18n="stat_elev">Elev</span><span class="kpi-val" id="statElev">+0m</span></div>
       </div>
 
       <!-- 2. Templates Card -->
@@ -1371,25 +1508,25 @@
         <div class="tpl-row" role="radiogroup" aria-label="Templates">
           <button type="button" class="tpl-card selected" data-template="cream">
             <canvas class="tpl-thumb" id="thumbCream" width="80" height="108"></canvas>
-            <span class="tpl-label">Cream</span>
+            <span class="tpl-label" data-i18n="tpl_cream">Cream</span>
           </button>
           <button type="button" class="tpl-card" data-template="sphere">
             <canvas class="tpl-thumb" id="thumbSphere" width="80" height="108"></canvas>
-            <span class="tpl-label">Sphere</span>
+            <span class="tpl-label" data-i18n="tpl_sphere">Sphere</span>
           </button>
           <button type="button" class="tpl-card" data-template="overlay">
             <canvas class="tpl-thumb" id="thumbOverlay" width="80" height="108"></canvas>
-            <span class="tpl-label">Overlay</span>
+            <span class="tpl-label" data-i18n="tpl_overlay">Overlay</span>
           </button>
         </div>
 
         <div class="overlay-box" id="overlayBox">
           <div class="ov-grid">
-            <button type="button" class="btn-outline" id="uploadBgBtn">Upload BG</button>
+            <button type="button" class="btn-outline" id="uploadBgBtn" data-i18n="btn_upload_bg">Upload BG</button>
             <button type="button" class="pill-switch" id="keepAudioToggle" aria-pressed="false">Keep audio: OFF</button>
           </div>
           <div class="ov-scrub-row">
-            <span>Start</span>
+            <span data-i18n="lbl_start_at">Start at</span>
             <input type="range" id="bgStartScrubber" min="0" max="60" step="0.5" value="0" class="scrubber" aria-label="Start at" />
             <span id="bgStartVal">0.0s</span>
           </div>
@@ -1400,13 +1537,13 @@
       <div class="card">
         <div class="mode-row">
           <button type="button" class="pill-switch active" id="ratioSwitchBtn">9:16</button>
-          <button type="button" class="pill-switch" id="safezoneBtn">Safezone</button>
+          <button type="button" class="pill-switch" id="safezoneBtn" data-i18n="btn_safezone">Safezone</button>
           <div class="sport-seg" role="group" aria-label="Sport">
-            <button type="button" class="sport-pill active" data-sport="ALL">All</button>
-            <button type="button" class="sport-pill" data-sport="RUN">Runs</button>
-            <button type="button" class="sport-pill" data-sport="RIDE">Rides</button>
+            <button type="button" class="sport-pill active" data-sport="ALL" data-i18n="filter_all">All</button>
+            <button type="button" class="sport-pill" data-sport="RUN" data-i18n="filter_runs">Runs</button>
+            <button type="button" class="sport-pill" data-sport="RIDE" data-i18n="filter_rides">Rides</button>
           </div>
-          <button type="button" class="pill-switch" id="freeModeBtn">Free Mode</button>
+          <button type="button" class="pill-switch" id="freeModeBtn" data-i18n="btn_free_mode">Free Mode</button>
         </div>
 
         <div class="free-bar" id="freeBar">
@@ -1436,10 +1573,10 @@
 
       <!-- 4. Compact 2x2 Text Inputs -->
       <div class="card inputs-grid">
-        <input type="text" id="inpName" class="field-input" value="" placeholder="Name" aria-label="Name" autocomplete="off" enterkeyhint="done" />
-        <input type="text" id="inpBadge" class="field-input" value="Half Marathon Finisher" placeholder="Badge" aria-label="Badge" enterkeyhint="done" />
-        <input type="text" id="inpQuote" class="field-input" value="Any run is better than no run." placeholder="Quote" aria-label="Quote" enterkeyhint="done" />
-        <input type="text" id="inpBottom" class="field-input" value="Run, Gym, Badminton & Repeat" placeholder="Bottom" aria-label="Bottom" enterkeyhint="done" />
+        <input type="text" id="inpName" class="field-input" value="" placeholder="Name" data-i18n-placeholder="ph_name" aria-label="Name" autocomplete="off" enterkeyhint="done" />
+        <input type="text" id="inpBadge" class="field-input" value="Half Marathon Finisher" placeholder="Badge" data-i18n-placeholder="ph_badge" aria-label="Badge" enterkeyhint="done" />
+        <input type="text" id="inpQuote" class="field-input" value="Any run is better than no run." placeholder="Quote" data-i18n-placeholder="ph_quote" aria-label="Quote" enterkeyhint="done" />
+        <input type="text" id="inpBottom" class="field-input" value="Run, Gym, Badminton & Repeat" placeholder="Bottom" data-i18n-placeholder="ph_bottom" aria-label="Bottom" enterkeyhint="done" />
       </div>
 
       <!-- 5. Export Card -->
@@ -1454,11 +1591,11 @@
         <div class="exp-btns">
           <button type="button" class="btn-black" id="exportVideoBtn">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="2" y="4" width="15" height="16" rx="2.5"/><polygon points="17 10 22 7 22 17 17 14 17 10"/></svg>
-            <span id="exportBtnLabel">Export Video</span>
+            <span id="exportBtnLabel" data-i18n="btn_export_video">Export Video</span>
           </button>
           <button type="button" class="btn-ghost" id="exportCoverBtn">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span>Cover PNG</span>
+            <span data-i18n="btn_cover_png">Cover PNG</span>
           </button>
         </div>
       </div>
@@ -1482,53 +1619,53 @@
   <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
     <div class="modal-card guide-modal-card">
       <div class="modal-hdr">
-        <button type="button" class="chip-btn" id="guideBackBtn">← Back</button>
+        <button type="button" class="chip-btn" id="guideBackBtn" data-i18n="guide_back">← Back</button>
         <span class="pill-black">LVrunningrecap</span>
         <button type="button" class="modal-close-btn" id="guideCloseBtn" aria-label="Close">✕</button>
       </div>
-      <h2 class="guide-title" id="guideModalTitle">How to get your archive from Strava</h2>
-      <p class="guide-lead">You ask for it on Strava's site, and Strava emails you a link. Sometimes it takes minutes, sometimes a few hours.</p>
+      <h2 class="guide-title" id="guideModalTitle" data-i18n="guide_title">How to get your archive from Strava</h2>
+      <p class="guide-lead" data-i18n="guide_lead">You ask for it on Strava's site, and Strava emails you a link. Sometimes it takes minutes, sometimes a few hours.</p>
       <div class="guide-steps">
         <div class="guide-step">
           <span class="guide-num">1</span>
           <div class="guide-step-body">
-            <span>Open your account on Strava's site and sign in.</span>
-            <a class="guide-cta-lime" href="https://www.strava.com/athlete/delete_your_account" target="_blank" rel="noopener noreferrer">Open Strava Archive ↗</a>
-            <span class="guide-note">If the Strava app opens instead, come back and paste the link in your browser.</span>
+            <span data-i18n="guide_s1">Open your account on Strava's site and sign in.</span>
+            <a class="guide-cta-lime" href="https://www.strava.com/athlete/delete_your_account" target="_blank" rel="noopener noreferrer"><span data-i18n="guide_open_strava">Open Strava Archive ↗</span></a>
+            <span class="guide-note" data-i18n="guide_s1_note">If the Strava app opens instead, come back and paste the link in your browser.</span>
           </div>
         </div>
         <div class="guide-step">
           <span class="guide-num">2</span>
           <div class="guide-step-body">
-            <span>Find <strong>Download your account</strong> and tap <strong>Get Started</strong>.</span>
+            <span data-i18n="guide_s2">Find Download your account and tap Get Started.</span>
           </div>
         </div>
         <div class="guide-step">
           <span class="guide-num">3</span>
           <div class="guide-step-body">
-            <span>Tap <strong>Request download</strong>.</span>
-            <div class="guide-callout">Accounts are deleted there too. Don't tick anything and don't touch the part about deleting: the archive doesn't need it.</div>
+            <span data-i18n="guide_s3">Tap Request download.</span>
+            <div class="guide-callout" data-i18n="guide_s3_warn">Accounts are deleted there too. Don't tick anything and don't touch the part about deleting: the archive doesn't need it.</div>
           </div>
         </div>
         <div class="guide-step">
           <span class="guide-num">4</span>
           <div class="guide-step-body">
-            <span>Wait for Strava's email, check the spam folder too, and download the ZIP file. Don't unzip it.</span>
+            <span data-i18n="guide_s4">Wait for Strava's email, check the spam folder too, and download the ZIP file. Don't unzip it.</span>
           </div>
         </div>
         <div class="guide-step">
           <span class="guide-num">5</span>
           <div class="guide-step-body">
-            <span>Come back to LVrunningrecap and tap <strong>I have my Strava archive</strong>. Link also on TikTok <a href="https://www.tiktok.com/@huongnoichoisociall" target="_blank" rel="noopener noreferrer" style="color:var(--cobalt);font-weight:700;text-decoration:none;">@huongnoichoisociall</a>.</span>
+            <span data-i18n="guide_s5">Come back to LVrunningrecap and tap I have my Strava archive. Link also on TikTok @huongnoichoisociall.</span>
           </div>
         </div>
       </div>
-      <p class="guide-note">If the link in the email shows an error, ask for the archive again. Strava may allow that only once a week.</p>
+      <p class="guide-note" data-i18n="guide_weekly_note">If the link in the email shows an error, ask for the archive again. Strava may allow that only once a week.</p>
       <div class="guide-actions">
-        <button type="button" class="btn-black" id="guideHaveArchiveBtn">I have my Strava archive</button>
-        <a class="guide-link" href="https://support.strava.com/hc/en-us/articles/216918437" target="_blank" rel="noopener noreferrer">Strava's own instructions ↗</a>
+        <button type="button" class="btn-black" id="guideHaveArchiveBtn" data-i18n="guide_have_archive">I have my Strava archive</button>
+        <a class="guide-link" href="https://support.strava.com/hc/en-us/articles/216918437" target="_blank" rel="noopener noreferrer"><span data-i18n="guide_official">Strava's own instructions ↗</span></a>
       </div>
-      <p class="guide-disclaimer">LVrunningrecap is an independent app. Strava didn't make it and doesn't support it.</p>
+      <p class="guide-disclaimer" data-i18n="guide_disclaimer">LVrunningrecap is an independent app. Strava didn't make it and doesn't support it.</p>
     </div>
   </div>
 
@@ -1541,8 +1678,8 @@
       </div>
       <video id="resultVideo" class="modal-video" controls playsinline loop></video>
       <div class="modal-actions">
-        <button type="button" class="btn-lime" id="modalShareBtn">Share</button>
-        <button type="button" class="btn-black" id="modalDownloadBtn">Download</button>
+        <button type="button" class="btn-lime" id="modalShareBtn" data-i18n="btn_share">Share</button>
+        <button type="button" class="btn-black" id="modalDownloadBtn" data-i18n="btn_download">Download</button>
       </div>
     </div>
   </div>
@@ -1558,6 +1695,184 @@
       const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
       const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const STORAGE_KEY = "lvrunningrecap_free_v1";
+
+      const LANG_KEY = "lvrunningrecap_lang";
+      const I18N = {
+        en: {
+          nav_studio_down: "Studio ↓",
+          hero_tagline: "STRAVA 2026 • ZERO-BACKEND",
+          hero_h1_a: "Turn Your",
+          hero_h1_b: "2026 Runs",
+          hero_h1_c: "into Stunning",
+          hero_h1_d: "Reels",
+          hero_sub: "Upload your Strava .zip, preview Cream / Sphere / Overlay templates, and export 30fps MP4 locally.",
+          btn_upload: "Upload .zip",
+          btn_try_demo: "Try Demo",
+          hero_guide_link: "? How to get your Strava .zip",
+          step1_title: "Get your Strava .zip",
+          step1_desc: "Request your archive on Strava & download the .zip (don't unzip).",
+          step1_cta: "Open Strava →",
+          step2_title: "Upload here",
+          step2_desc: "Tap Upload .zip (or Try Demo to preview instantly). Runs 100% locally in your browser.",
+          step3_title: "Pick template & edit",
+          step3_desc: "Choose Cream, Sphere, or Overlay (custom BG + Keep audio), 9:16 or 3:4, and customize text.",
+          step4_title: "Export & post",
+          step4_desc: "Tap Export Video (30fps MP4) or Cover PNG, then Download or Share straight to TikTok / Reels.",
+          btn_guide: "? Guide",
+          inapp_msg: "Open in Safari / Chrome",
+          btn_copy_link: "Copy Link",
+          status_demo: "DEMO",
+          status_ready: "READY",
+          stat_runs: "Runs",
+          stat_dist: "Distance",
+          stat_time: "Time",
+          stat_elev: "Elev",
+          tpl_cream: "Cream",
+          tpl_sphere: "Sphere",
+          tpl_overlay: "Overlay",
+          btn_upload_bg: "Upload BG",
+          lbl_start_at: "Start at",
+          keep_audio_on: "Keep audio: ON",
+          keep_audio_off: "Keep audio: OFF",
+          btn_safezone: "Safezone",
+          filter_all: "All",
+          filter_runs: "Runs",
+          filter_rides: "Rides",
+          btn_free_mode: "Free Mode",
+          btn_play: "Play",
+          btn_pause: "Pause",
+          ph_name: "Name",
+          ph_badge: "Badge",
+          ph_quote: "Quote",
+          ph_bottom: "Bottom",
+          btn_export_video: "Export Video",
+          btn_cancel: "Cancel",
+          btn_cover_png: "Cover PNG",
+          btn_share: "Share",
+          btn_download: "Download",
+          guide_back: "← Back",
+          guide_title: "How to get your archive from Strava",
+          guide_lead: "You ask for it on Strava's site, and Strava emails you a link. Sometimes it takes minutes, sometimes a few hours.",
+          guide_s1: "Open your account on Strava's site and sign in.",
+          guide_open_strava: "Open Strava Archive ↗",
+          guide_s1_note: "If the Strava app opens instead, come back and paste the link in your browser.",
+          guide_s2: "Find Download your account and tap Get Started.",
+          guide_s3: "Tap Request download.",
+          guide_s3_warn: "Accounts are deleted there too. Don't tick anything and don't touch the part about deleting: the archive doesn't need it.",
+          guide_s4: "Wait for Strava's email, check the spam folder too, and download the ZIP file. Don't unzip it.",
+          guide_s5: "Come back to LVrunningrecap and tap I have my Strava archive. Link also on TikTok @huongnoichoisociall.",
+          guide_weekly_note: "If the link in the email shows an error, ask for the archive again. Strava may allow that only once a week.",
+          guide_have_archive: "I have my Strava archive",
+          guide_official: "Strava's own instructions ↗",
+          guide_disclaimer: "LVrunningrecap is an independent app. Strava didn't make it and doesn't support it."
+        },
+        vi: {
+          nav_studio_down: "Studio ↓",
+          hero_tagline: "STRAVA 2026 • KHÔNG CẦN SERVER",
+          hero_h1_a: "Biến Hành Trình",
+          hero_h1_b: "Chạy Bộ 2026",
+          hero_h1_c: "Thành Video",
+          hero_h1_d: "Reels Đỉnh Cao",
+          hero_sub: "Tải lên file .zip Strava, xem trước mẫu Cream / Sphere / Overlay và xuất MP4 30fps ngay trên máy.",
+          btn_upload: "Tải lên .zip",
+          btn_try_demo: "Xem bản Demo",
+          hero_guide_link: "? Cách lấy file .zip từ Strava",
+          step1_title: "Lấy file .zip Strava",
+          step1_desc: "Yêu cầu tải dữ liệu trên web Strava và lưu file .zip (không giải nén).",
+          step1_cta: "Mở Strava →",
+          step2_title: "Tải lên tại đây",
+          step2_desc: "Bấm Tải lên .zip (hoặc Xem bản Demo để thử ngay). Xử lý 100% trên trình duyệt.",
+          step3_title: "Chọn mẫu & chỉnh sửa",
+          step3_desc: "Chọn Cream, Sphere hoặc Overlay (thêm nền + Giữ âm thanh), tỷ lệ 9:16 / 3:4 và sửa chữ.",
+          step4_title: "Xuất video & đăng",
+          step4_desc: "Bấm Xuất Video (MP4 30fps) hoặc Ảnh bìa PNG, sau đó tải về hoặc chia sẻ lên TikTok / Reels.",
+          btn_guide: "? Hướng dẫn",
+          inapp_msg: "Mở bằng Safari / Chrome",
+          btn_copy_link: "Chép Link",
+          status_demo: "DEMO",
+          status_ready: "SẴN SÀNG",
+          stat_runs: "Buổi chạy",
+          stat_dist: "Quãng đường",
+          stat_time: "Thời gian",
+          stat_elev: "Độ cao",
+          tpl_cream: "Cream",
+          tpl_sphere: "Sphere",
+          tpl_overlay: "Overlay",
+          btn_upload_bg: "Tải nền",
+          lbl_start_at: "Bắt đầu",
+          keep_audio_on: "Giữ âm thanh: BẬT",
+          keep_audio_off: "Giữ âm thanh: TẮT",
+          btn_safezone: "Khung an toàn",
+          filter_all: "Tất cả",
+          filter_runs: "Chạy bộ",
+          filter_rides: "Đạp xe",
+          btn_free_mode: "Tự do",
+          btn_play: "Phát",
+          btn_pause: "Tạm dừng",
+          ph_name: "Tên của bạn",
+          ph_badge: "Danh hiệu",
+          ph_quote: "Câu trích dẫn",
+          ph_bottom: "Dòng chân trang",
+          btn_export_video: "Xuất Video",
+          btn_cancel: "Hủy",
+          btn_cover_png: "Ảnh bìa PNG",
+          btn_share: "Chia sẻ",
+          btn_download: "Tải xuống",
+          guide_back: "← Quay lại",
+          guide_title: "Cách lấy file dữ liệu từ Strava",
+          guide_lead: "Bạn yêu cầu tải dữ liệu trên web Strava, Strava sẽ gửi link qua email. Có thể mất vài phút hoặc vài giờ.",
+          guide_s1: "Mở trang tài khoản trên web Strava và đăng nhập.",
+          guide_open_strava: "Mở trang tải Strava ↗",
+          guide_s1_note: "Nếu điện thoại tự mở app Strava, hãy quay lại và dán link vào trình duyệt Safari/Chrome.",
+          guide_s2: "Tìm mục Download your account (Tải xuống tài khoản) và bấm Get Started.",
+          guide_s3: "Bấm Request download (Yêu cầu tải xuống).",
+          guide_s3_warn: "Trang này có cả mục xóa tài khoản. Đừng tick bất cứ ô nào và đừng bấm xóa: lấy file dữ liệu không cần xóa tài khoản.",
+          guide_s4: "Chờ email từ Strava (kiểm tra cả mục Spam) rồi tải file .zip về. Không cần giải nén.",
+          guide_s5: "Quay lại LVrunningrecap và bấm Tôi đã có file Strava. Link hướng dẫn cũng có trên TikTok @huongnoichoisociall.",
+          guide_weekly_note: "Nếu link trong email báo lỗi, hãy yêu cầu lại. Strava có thể chỉ cho phép tạo mới 1 lần/tuần.",
+          guide_have_archive: "Tôi đã có file Strava",
+          guide_official: "Hướng dẫn chính thức từ Strava ↗",
+          guide_disclaimer: "LVrunningrecap là ứng dụng độc lập, không trực thuộc và không được Strava phát triển."
+        }
+      };
+
+      let currentLang = "en";
+      try {
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if (savedLang === "vi" || savedLang === "en") currentLang = savedLang;
+      } catch (_) {}
+
+      function tr(key) {
+        return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang === "vi" ? "vi" : "en";
+        try { localStorage.setItem(LANG_KEY, currentLang); } catch (_) {}
+        document.documentElement.lang = currentLang;
+        document.querySelectorAll("[data-lang]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.lang === currentLang);
+        });
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const k = el.getAttribute("data-i18n");
+          if (k && I18N[currentLang][k] !== undefined) el.textContent = I18N[currentLang][k];
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const k = el.getAttribute("data-i18n-placeholder");
+          if (k && I18N[currentLang][k] !== undefined) el.placeholder = I18N[currentLang][k];
+        });
+        const stEl = document.getElementById("statusText");
+        if (stEl && (stEl.textContent === "DEMO" || stEl.textContent === "READY" || stEl.textContent === "SẴN SÀNG")) {
+          stEl.textContent = state.isDemo ? tr("status_demo") : tr("status_ready");
+        }
+        const kaBtn = document.getElementById("keepAudioToggle");
+        if (kaBtn) kaBtn.textContent = state.keepAudio ? tr("keep_audio_on") : tr("keep_audio_off");
+        const pBtn = document.getElementById("playBtnText");
+        if (pBtn) pBtn.textContent = state.playing ? tr("btn_pause") : tr("btn_play");
+        const expLbl = document.getElementById("exportBtnLabel");
+        if (expLbl) expLbl.textContent = state.exporting ? tr("btn_cancel") : tr("btn_export_video");
+      }
+
 
       const DEFAULT_FREE = {
         dist:  { x: 0.50, y: 0.24, scale: 1.0, font: "Bricolage Grotesque", color: "#FFFFFF" },
@@ -1839,7 +2154,7 @@
         el.textContent = msg;
         if (statusResetTimer) clearTimeout(statusResetTimer);
         statusResetTimer = setTimeout(() => {
-          el.textContent = state.isDemo ? "DEMO" : "READY";
+          el.textContent = state.isDemo ? tr("status_demo") : tr("status_ready");
         }, ms);
       }
 
@@ -2028,7 +2343,7 @@
             state.yearFilter = years.includes(2026) ? "2026" : String(years[0]);
             sel.value = state.yearFilter;
             applyFilters();
-            statusEl.textContent = "READY";
+            statusEl.textContent = tr("status_ready");
             console.log("[LVUP] Import complete. Years:", years, "| Active year:", state.yearFilter);
             document.getElementById("studio")?.scrollIntoView({ behavior: "smooth", block: "start" });
           } else {
@@ -2095,7 +2410,7 @@
       }
 
       function updateDashboardUI(t) {
-        document.getElementById("statusText").textContent = state.isDemo ? "DEMO" : "READY";
+        document.getElementById("statusText").textContent = state.isDemo ? tr("status_demo") : tr("status_ready");
         document.getElementById("statusDot").classList.toggle("demo", state.isDemo);
         document.getElementById("statRuns").textContent = String(t.count);
         document.getElementById("statDist").textContent = formatDist(t.distKm);
@@ -2617,7 +2932,7 @@
         barFill.style.width = "0%";
         pctTxt.textContent = "0%";
         stageTxt.textContent = "Preparing...";
-        btnLbl.textContent = "Cancel";
+        btnLbl.textContent = tr("btn_cancel");
 
         const fps = 30;
         const totalFrames = Math.round(state.duration * fps);
@@ -2795,7 +3110,7 @@
           state.exporting = false;
           state.exportCancelled = false;
           state.playing = wasPlaying;
-          btnLbl.textContent = "Export Video";
+          btnLbl.textContent = tr("btn_export_video");
         }
       }
 
@@ -2873,6 +3188,12 @@
       });
       document.getElementById("heroGuideLink").addEventListener("click", () => {
         document.getElementById("guideModal").classList.add("show");
+      });
+      document.getElementById("howStep1GuideBtn").addEventListener("click", () => {
+        document.getElementById("guideModal").classList.add("show");
+      });
+      document.querySelectorAll("[data-lang]").forEach((b) => {
+        b.addEventListener("click", () => applyLanguage(b.dataset.lang));
       });
       fileInput.addEventListener("change", (e) => { handleFiles(e.target.files); fileInput.value = ""; });
 
@@ -2953,12 +3274,12 @@
       // Transport
       document.getElementById("playPauseBtn").addEventListener("click", () => {
         state.playing = !state.playing;
-        document.getElementById("playBtnText").textContent = state.playing ? "Pause" : "Play";
+        document.getElementById("playBtnText").textContent = state.playing ? tr("btn_pause") : tr("btn_play");
         document.getElementById("playIconSvg").innerHTML = state.playing
           ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
           : '<polygon points="6 4 20 12 6 20 6 4"/>';
       });
-      document.getElementById("replayBtn").addEventListener("click", () => { state.currentTime = 0; state.playing = true; document.getElementById("playBtnText").textContent = "Pause"; });
+      document.getElementById("replayBtn").addEventListener("click", () => { state.currentTime = 0; state.playing = true; document.getElementById("playBtnText").textContent = tr("btn_pause"); });
       document.getElementById("timelineScrubber").addEventListener("input", (e) => {
         state.currentTime = (Number(e.target.value) / 1000) * state.duration;
         document.getElementById("timecodeText").textContent = `${state.currentTime.toFixed(1)}s`;
@@ -2998,7 +3319,7 @@
         const btn = e.currentTarget;
         btn.classList.toggle("active", state.keepAudio);
         btn.setAttribute("aria-pressed", String(state.keepAudio));
-        btn.textContent = state.keepAudio ? "Keep audio: ON" : "Keep audio: OFF";
+        btn.textContent = state.keepAudio ? tr("keep_audio_on") : tr("keep_audio_off");
       });
 
       // Free Mode Controls
@@ -3069,6 +3390,7 @@
       document.getElementById("dismissBannerBtn").addEventListener("click", () => document.getElementById("inAppBanner").classList.remove("show"));
 
       // Init
+      applyLanguage(currentLang);
       checkInAppBrowser();
       syncCanvasSize();
       state.rawActivities = generateDemoActivities();
