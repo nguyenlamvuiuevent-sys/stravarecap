@@ -1237,6 +1237,109 @@
       bottom: 2px;
     }
 
+    /* Guide Modal Styles */
+    .guide-modal-card {
+      max-width: 520px;
+      padding: 22px;
+      gap: 14px;
+    }
+    .guide-title {
+      font-family: var(--font-head);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .guide-lead {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .guide-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .guide-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .guide-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--bg-dark);
+      color: var(--lime);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .guide-step-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--text);
+      min-width: 0;
+    }
+    .guide-cta-lime {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--bg-dark);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: fit-content;
+    }
+    .guide-note {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .guide-callout {
+      border-left: 3px solid var(--cobalt);
+      background: #F4F7FF;
+      padding: 10px 12px;
+      border-radius: 0 12px 12px 0;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--text);
+    }
+    .guide-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 4px;
+    }
+    .guide-link {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cobalt);
+      text-align: center;
+      text-decoration: none;
+    }
+    .guide-disclaimer {
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--subtle);
+      text-align: center;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
     /* Export Result Modal */
     .modal-backdrop {
       position: fixed;
@@ -1532,6 +1635,7 @@
           <div class="hero-right-controls">
             <button type="button" class="hero-pill-btn" id="heroRatioBtn">9:16</button>
             <button type="button" class="hero-pill-btn" id="safezoneBtn">Safezone</button>
+            <button type="button" class="hero-pill-btn" id="guideBtn">? Guide</button>
           </div>
         </div>
 
@@ -1626,7 +1730,6 @@
               <button type="button" class="chip-btn" data-free-el="time">Time</button>
               <button type="button" class="chip-btn" data-free-el="elev">Elev</button>
               <button type="button" class="chip-btn" data-free-el="route">Route</button>
-              <button type="button" class="chip-btn" data-free-el="weather">Weather</button>
             </div>
             <div class="free-row">
               <input type="range" id="freeScale" min="50" max="180" value="100" class="scrubber" aria-label="Scale" />
@@ -1685,10 +1788,7 @@
               <span class="mono" id="bgStartVal">0.0s</span>
             </div>
             <input type="range" id="bgStartScrubber" min="0" max="60" step="0.5" value="0" class="scrubber" aria-label="Start at" />
-            <label class="ov-row">
-              <span>Keep audio</span>
-              <input type="checkbox" id="keepAudioToggle" style="width:18px;height:18px;accent-color:#1C46F5;" />
-            </label>
+            <button type="button" class="pill-switch" id="keepAudioToggle" aria-pressed="false" style="width:100%;">Keep audio: OFF</button>
           </div>
         </div>
       </section>
@@ -1702,9 +1802,8 @@
           <span class="exp-dur" id="expDurLabel">26s • 30fps</span>
         </div>
 
-        <div class="switch-row">
+        <div class="switch-row" style="grid-template-columns:1fr;">
           <button type="button" class="pill-switch active" id="ratioSwitchBtn">9:16</button>
-          <button type="button" class="pill-switch" id="weatherSwitchBtn">Weather</button>
         </div>
 
         <div class="exp-prog" id="expProgBox">
@@ -1724,13 +1823,6 @@
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           <span>Cover PNG</span>
         </button>
-
-        <details class="music-sync" id="musicSyncTip">
-          <summary><span>Music Sync</span><span>+</span></summary>
-          <div class="music-sync-body">
-            0.0s Intro • 25.5s Final • 26.3s Pulse
-          </div>
-        </details>
       </div>
 
       <!-- Compact Placeholder-Only Inputs -->
@@ -1739,18 +1831,6 @@
         <input type="text" id="inpQuote" class="field-input" value="Any run is better than no run." placeholder="Quote" aria-label="Quote" enterkeyhint="done" />
         <input type="text" id="inpBadge" class="field-input" value="Half Marathon Finisher" placeholder="Badge" aria-label="Badge" enterkeyhint="done" />
         <input type="text" id="inpBottom" class="field-input" value="Run, Gym, Badminton & Repeat" placeholder="Bottom" aria-label="Bottom" enterkeyhint="done" />
-      </div>
-
-      <!-- Mini Calendar -->
-      <div class="card cal-card">
-        <div class="cal-hdr">
-          <span class="cal-month" id="calMonthTitle">Oct 2026</span>
-          <div class="cal-nav">
-            <button type="button" class="cal-btn" id="calPrevBtn" aria-label="Prev">‹</button>
-            <button type="button" class="cal-btn" id="calNextBtn" aria-label="Next">›</button>
-          </div>
-        </div>
-        <div class="cal-grid" id="calGrid"></div>
       </div>
     </aside>
   </div>
@@ -1778,6 +1858,60 @@
       <span>Export</span>
     </button>
   </nav>
+
+  <!-- Strava Archive Guide Modal -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-card guide-modal-card">
+      <div class="modal-hdr">
+        <button type="button" class="chip-btn" id="guideBackBtn">← Back</button>
+        <span class="pill-black">LVrunningrecap</span>
+        <button type="button" class="cal-btn" id="guideCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <h2 class="guide-title" id="guideModalTitle">How to get your archive from Strava</h2>
+      <p class="guide-lead">You ask for it on Strava's site, and Strava emails you a link. Sometimes it takes minutes, sometimes a few hours.</p>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <span class="guide-num">1</span>
+          <div class="guide-step-body">
+            <span>Open your account on Strava's site and sign in.</span>
+            <a class="guide-cta-lime" href="https://www.strava.com/athlete/delete_your_account" target="_blank" rel="noopener noreferrer">Open Strava Archive ↗</a>
+            <span class="guide-note">If the Strava app opens instead, come back and paste the link in your browser.</span>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">2</span>
+          <div class="guide-step-body">
+            <span>Find <strong>Download your account</strong> and tap <strong>Get Started</strong>.</span>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">3</span>
+          <div class="guide-step-body">
+            <span>Tap <strong>Request download</strong>.</span>
+            <div class="guide-callout">Accounts are deleted there too. Don't tick anything and don't touch the part about deleting: the archive doesn't need it.</div>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">4</span>
+          <div class="guide-step-body">
+            <span>Wait for Strava's email, check the spam folder too, and download the ZIP file. Don't unzip it.</span>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">5</span>
+          <div class="guide-step-body">
+            <span>Come back to LVrunningrecap and tap <strong>I have my Strava archive</strong>. Link also on TikTok <a href="https://www.tiktok.com/@huongnoichoisociall" target="_blank" rel="noopener noreferrer" style="color:var(--cobalt);font-weight:700;text-decoration:none;">@huongnoichoisociall</a>.</span>
+          </div>
+        </div>
+      </div>
+      <p class="guide-note">If the link in the email shows an error, ask for the archive again. Strava may allow that only once a week.</p>
+      <div class="guide-actions">
+        <button type="button" class="btn-black" id="guideHaveArchiveBtn">I have my Strava archive</button>
+        <a class="guide-link" href="https://support.strava.com/hc/en-us/articles/216918437" target="_blank" rel="noopener noreferrer">Strava's own instructions ↗</a>
+      </div>
+      <p class="guide-disclaimer">LVrunningrecap is an independent app. Strava didn't make it and doesn't support it.</p>
+    </div>
+  </div>
 
   <!-- Export Result Modal -->
   <div class="modal-backdrop" id="resultModal">
@@ -1807,12 +1941,11 @@
       const STORAGE_KEY = "lvrunningrecap_free_v1";
 
       const DEFAULT_FREE = {
-        dist:    { x: 0.50, y: 0.24, scale: 1.0, font: "Bricolage Grotesque", color: "#FFFFFF" },
-        pace:    { x: 0.28, y: 0.36, scale: 0.9, font: "IBM Plex Mono",       color: "#D2FF52" },
-        time:    { x: 0.72, y: 0.36, scale: 0.9, font: "IBM Plex Mono",       color: "#FFFFFF" },
-        elev:    { x: 0.50, y: 0.45, scale: 0.9, font: "Space Mono",          color: "#FFFFFF" },
-        route:   { x: 0.50, y: 0.65, scale: 1.0, font: "Bricolage Grotesque", color: "#FC6412" },
-        weather: { x: 0.50, y: 0.14, scale: 0.85,font: "IBM Plex Mono",       color: "#D2FF52" },
+        dist:  { x: 0.50, y: 0.24, scale: 1.0, font: "Bricolage Grotesque", color: "#FFFFFF" },
+        pace:  { x: 0.28, y: 0.36, scale: 0.9, font: "IBM Plex Mono",       color: "#D2FF52" },
+        time:  { x: 0.72, y: 0.36, scale: 0.9, font: "IBM Plex Mono",       color: "#FFFFFF" },
+        elev:  { x: 0.50, y: 0.45, scale: 0.9, font: "Space Mono",          color: "#FFFFFF" },
+        route: { x: 0.50, y: 0.65, scale: 1.0, font: "Bricolage Grotesque", color: "#FC6412" },
       };
 
       const state = {
@@ -1827,8 +1960,6 @@
         freeRedo: [],
         aspect: "9:16",    // 9:16 | 3:4
         safezone: false,
-        weatherOn: false,
-        weatherText: "26°C Clear",
         yearFilter: "2026",
         sportFilter: "ALL",
         units: "km",
@@ -1841,8 +1972,6 @@
         currentTime: 0,
         playing: true,
         exporting: false,
-        calYear: 2026,
-        calMonth: 9,
         peakActivity: null,
         bgType: null,      // 'video' | 'image' | null
         bgEl: null,
@@ -1877,7 +2006,10 @@
       function loadFreeLayout() {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-          if (saved && saved.dist) return saved;
+          if (saved && saved.dist) {
+            delete saved.weather;
+            return saved;
+          }
         } catch (_) {}
         return JSON.parse(JSON.stringify(DEFAULT_FREE));
       }
@@ -2280,35 +2412,12 @@
             applyFilters();
             statusEl.textContent = "Ready";
             console.log("[LVUP] Import complete. Years:", years, "| Active year:", state.yearFilter);
-            if (state.weatherOn) fetchWeatherForPeak();
           } else {
             flashStatus("0 rows", 5000);
           }
         } catch (err) {
           console.error("[LVUP] Unhandled file parse error:", err);
           flashStatus("Parse err", 5000);
-        }
-      }
-
-      // Optional Open-Meteo Archive API
-      async function fetchWeatherForPeak() {
-        const pk = state.peakActivity;
-        if (!pk) return;
-        const y = Math.min(pk.year, new Date().getFullYear());
-        const dtStr = `${y}-${String(pk.month + 1).padStart(2, "0")}-${String(pk.day).padStart(2, "0")}`;
-        try {
-          const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${pk.lat}&longitude=${pk.lon}&start_date=${dtStr}&end_date=${dtStr}&daily=temperature_2m_max,weathercode&timezone=auto`;
-          const res = await fetch(url);
-          if (!res.ok) return;
-          const json = await res.json();
-          const t = json?.daily?.temperature_2m_max?.[0];
-          const code = json?.daily?.weathercode?.[0] ?? 0;
-          const desc = code === 0 ? "Clear" : code < 4 ? "Cloudy" : code < 70 ? "Rain" : "Mist";
-          if (typeof t === "number") {
-            state.weatherText = `${Math.round(t)}°C ${desc}`;
-          }
-        } catch (_) {
-          state.weatherText = "26°C Clear";
         }
       }
 
@@ -2361,12 +2470,7 @@
         state.filtered = list;
         const totals = computeTotals(list);
         state.peakActivity = totals.peak;
-        if (totals.peak) {
-          state.calYear = totals.peak.year;
-          state.calMonth = totals.peak.month;
-        }
         updateDashboardUI(totals);
-        renderMiniCalendar();
         renderTemplateThumbs();
         state.currentTime = 0;
       }
@@ -2410,37 +2514,10 @@
           btn.innerHTML = `<span class="hm-m">${MONTHS[idx]}</span><span class="hm-v">${formatDistNum(m.distKm)}</span>`;
           btn.addEventListener("click", () => {
             state.selectedMonth = state.selectedMonth === idx ? null : idx;
-            state.calMonth = idx;
             updateDashboardUI(t);
-            renderMiniCalendar();
           });
           grid.appendChild(btn);
         });
-      }
-
-      function renderMiniCalendar() {
-        const y = state.calYear;
-        const m = state.calMonth;
-        document.getElementById("calMonthTitle").textContent = `${MONTH_SHORT[m]} ${y}`;
-        const grid = document.getElementById("calGrid");
-        const dows = ["S", "M", "T", "W", "T", "F", "S"];
-        const runDays = new Set();
-        for (const a of state.filtered) {
-          if (a.year === y && a.month === m) runDays.add(a.day);
-        }
-        const peakDay = (state.peakActivity && state.peakActivity.year === y && state.peakActivity.month === m) ? state.peakActivity.day : -1;
-        const firstDow = new Date(y, m, 1).getDay();
-        const daysInM = new Date(y, m + 1, 0).getDate();
-
-        let html = dows.map((d) => `<div class="cal-dow">${d}</div>`).join("");
-        for (let i = 0; i < firstDow; i++) html += `<div class="cal-day empty"></div>`;
-        for (let d = 1; d <= daysInM; d++) {
-          let cls = "cal-day";
-          if (d === peakDay) cls += " peak-day";
-          else if (runDays.has(d)) cls += " active-run";
-          html += `<div class="${cls}">${d}</div>`;
-        }
-        grid.innerHTML = html;
       }
 
       // Draw Route Helper
@@ -2572,13 +2649,6 @@
           c.font = `700 ${is34 ? 34 : 38}px "Oswald", sans-serif`;
           c.fillText(col.val, cx, colY + (is34 ? 40 : 46));
         });
-
-        // Weather pill if enabled
-        if (state.weatherOn) {
-          c.fillStyle = subInk;
-          c.font = `700 21px "IBM Plex Mono", monospace`;
-          c.fillText(`PEAK DAY • ${state.weatherText}`, w / 2, is34 ? h - 224 : h * 0.835);
-        }
 
         // Quote & Bottom (~220px safe zone on 9:16, ~140px on 3:4)
         if (state.quote.trim()) {
@@ -2722,11 +2792,10 @@
         }
 
         const values = {
-          dist:    formatDist(totals.distKm).toUpperCase(),
-          pace:    formatPace(totals.distKm, totals.timeSec),
-          time:    formatTime(totals.timeSec),
-          elev:    `+${Math.round(totals.elevM)} m`,
-          weather: state.weatherText,
+          dist: formatDist(totals.distKm).toUpperCase(),
+          pace: formatPace(totals.distKm, totals.timeSec),
+          time: formatTime(totals.timeSec),
+          elev: `+${Math.round(totals.elevM)} m`,
         };
 
         c.textAlign = "center";
@@ -3144,7 +3213,6 @@
           state.exportCancelled = false;
           state.playing = wasPlaying;
           btnLbl.textContent = "Export Video";
-          document.getElementById("musicSyncTip").classList.add("show");
         }
       }
 
@@ -3278,7 +3346,7 @@
         state.currentTime = 0;
       }));
 
-      // Aspect Ratio & Safezone & Weather
+      // Aspect Ratio & Safezone & Guide Modal
       function toggleAspect() {
         state.aspect = state.aspect === "9:16" ? "3:4" : "9:16";
         syncCanvasSize();
@@ -3291,10 +3359,16 @@
         e.currentTarget.classList.toggle("active", state.safezone);
       });
 
-      document.getElementById("weatherSwitchBtn").addEventListener("click", (e) => {
-        state.weatherOn = !state.weatherOn;
-        e.currentTarget.classList.toggle("active", state.weatherOn);
-        if (state.weatherOn) fetchWeatherForPeak();
+      const guideModal = document.getElementById("guideModal");
+      const openGuide = () => guideModal.classList.add("show");
+      const closeGuide = () => guideModal.classList.remove("show");
+      document.getElementById("guideBtn").addEventListener("click", openGuide);
+      document.getElementById("guideBackBtn").addEventListener("click", closeGuide);
+      document.getElementById("guideCloseBtn").addEventListener("click", closeGuide);
+      guideModal.addEventListener("click", (e) => { if (e.target === guideModal) closeGuide(); });
+      document.getElementById("guideHaveArchiveBtn").addEventListener("click", () => {
+        closeGuide();
+        fileInput.click();
       });
 
       // Transport
@@ -3340,7 +3414,13 @@
         state.bgStart = parseFloat(e.target.value) || 0;
         document.getElementById("bgStartVal").textContent = `${state.bgStart.toFixed(1)}s`;
       });
-      document.getElementById("keepAudioToggle").addEventListener("change", (e) => { state.keepAudio = e.target.checked; });
+      document.getElementById("keepAudioToggle").addEventListener("click", (e) => {
+        state.keepAudio = !state.keepAudio;
+        const btn = e.currentTarget;
+        btn.classList.toggle("active", state.keepAudio);
+        btn.setAttribute("aria-pressed", String(state.keepAudio));
+        btn.textContent = state.keepAudio ? "Keep audio: ON" : "Keep audio: OFF";
+      });
 
       // Free Mode Controls
       document.querySelectorAll("[data-free-el]").forEach((b) => b.addEventListener("click", () => selectFreeElement(b.dataset.freeEl)));
@@ -3383,18 +3463,6 @@
       document.getElementById("inpQuote").addEventListener("input", (e) => { state.quote = e.target.value; });
       document.getElementById("inpBadge").addEventListener("input", (e) => { state.badge = e.target.value; });
       document.getElementById("inpBottom").addEventListener("input", (e) => { state.bottomLine = e.target.value; });
-
-      // Calendar Nav
-      document.getElementById("calPrevBtn").addEventListener("click", () => {
-        state.calMonth--;
-        if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
-        renderMiniCalendar();
-      });
-      document.getElementById("calNextBtn").addEventListener("click", () => {
-        state.calMonth++;
-        if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
-        renderMiniCalendar();
-      });
 
       // Export & Modal & In-App Banner
       document.getElementById("exportVideoBtn").addEventListener("click", exportVideo);
