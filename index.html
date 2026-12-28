@@ -1212,19 +1212,19 @@
           <button type="button" class="lang-btn" data-lang="vi">VI</button>
           <button type="button" class="lang-btn active" data-lang="en">EN</button>
         </div>
-        <a href="#studio" class="tb-pill" style="text-decoration:none;" data-i18n="nav_studio_down">Studio ↓</a>
+
       </div>
     </div>
 
     <div class="hero-center">
-      <span class="hero-tagline" data-i18n="hero_tagline">STRAVA 2026 • ZERO-BACKEND</span>
+      <span class="hero-tagline" data-i18n="hero_tagline">STRAVA 2026</span>
       <h1 class="hero-h1">
         <span class="hero-word" style="animation-delay:0.04s" data-i18n="hero_h1_a">Turn Your</span>
         <span class="hero-word accent" style="animation-delay:0.12s" data-i18n="hero_h1_b">2026 Runs</span>
         <span class="hero-word" style="animation-delay:0.20s" data-i18n="hero_h1_c">into Stunning</span>
         <span class="hero-word accent" style="animation-delay:0.28s" data-i18n="hero_h1_d">Reels</span>
       </h1>
-      <p class="hero-sub" data-i18n="hero_sub">Upload your Strava .zip, preview Cream / Sphere / Overlay templates, and export 30fps MP4 locally.</p>
+      <p class="hero-sub" data-i18n="hero_sub">Strava .zip → 30fps MP4</p>
       <div class="hero-cta-row">
         <button type="button" class="hero-btn-primary" id="heroUploadBtn">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -1238,36 +1238,35 @@
       <button type="button" class="hero-guide-link" id="heroGuideLink" data-i18n="hero_guide_link">? How to get your Strava .zip</button>
     </div>
 
-    <!-- Visible 4-Step How-To-Use Guide -->
-    <div class="howto-grid" aria-label="How to use">
+    <!-- Visible 4-Step Guide Strip -->
+    <div class="howto-grid" aria-label="Steps">
       <div class="howto-card">
         <div class="howto-top">
           <span class="howto-num">01</span>
-          <span class="howto-title" data-i18n="step1_title">Get your Strava .zip</span>
+          <span class="howto-title" data-i18n="step1_title">Get .zip</span>
         </div>
-        <p class="howto-desc" data-i18n="step1_desc">Request your archive on Strava &amp; download the .zip (don't unzip).</p>
         <button type="button" class="howto-inline-btn" id="howStep1GuideBtn" data-i18n="step1_cta">Open Strava →</button>
       </div>
       <div class="howto-card">
         <div class="howto-top">
           <span class="howto-num">02</span>
-          <span class="howto-title" data-i18n="step2_title">Upload here</span>
+          <span class="howto-title" data-i18n="step2_title">Upload</span>
         </div>
-        <p class="howto-desc" data-i18n="step2_desc">Tap Upload .zip (or Try Demo to preview instantly). Runs 100% locally in your browser.</p>
+        <span class="howto-desc" data-i18n="step2_desc">Drop .zip</span>
       </div>
       <div class="howto-card">
         <div class="howto-top">
           <span class="howto-num">03</span>
-          <span class="howto-title" data-i18n="step3_title">Pick template &amp; edit</span>
+          <span class="howto-title" data-i18n="step3_title">Style</span>
         </div>
-        <p class="howto-desc" data-i18n="step3_desc">Choose Cream, Sphere, or Overlay (custom BG + Keep audio), 9:16 or 3:4, and customize text.</p>
+        <span class="howto-desc" data-i18n="step3_desc">Pick template</span>
       </div>
       <div class="howto-card">
         <div class="howto-top">
           <span class="howto-num">04</span>
-          <span class="howto-title" data-i18n="step4_title">Export &amp; post</span>
+          <span class="howto-title" data-i18n="step4_title">Export</span>
         </div>
-        <p class="howto-desc" data-i18n="step4_desc">Tap Export Video (30fps MP4) or Cover PNG, then Download or Share straight to TikTok / Reels.</p>
+        <span class="howto-desc" data-i18n="step4_desc">MP4 / PNG</span>
       </div>
     </div>
 
@@ -1469,7 +1468,7 @@
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <span data-i18n="btn_upload">Upload .zip</span>
         </button>
-        <button type="button" class="btn-demo-ico" id="demoDataBtn" aria-label="Demo" title="Demo">
+        <button type="button" class="btn-demo-ico" id="demoDataBtn" aria-label="Demo">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </button>
       </div>
@@ -1635,49 +1634,39 @@
         <span class="pill-black">LVrunningrecap</span>
         <button type="button" class="modal-close-btn" id="guideCloseBtn" aria-label="Close">✕</button>
       </div>
-      <h2 class="guide-title" id="guideModalTitle" data-i18n="guide_title">How to get your archive from Strava</h2>
-      <p class="guide-lead" data-i18n="guide_lead">You ask for it on Strava's site, and Strava emails you a link. Sometimes it takes minutes, sometimes a few hours.</p>
+      <h2 class="guide-title" id="guideModalTitle" data-i18n="guide_title">Strava .zip Guide</h2>
       <div class="guide-steps">
         <div class="guide-step">
           <span class="guide-num">1</span>
           <div class="guide-step-body">
-            <span data-i18n="guide_s1">Open your account on Strava's site and sign in.</span>
             <a class="guide-cta-lime" href="https://www.strava.com/athlete/delete_your_account" target="_blank" rel="noopener noreferrer"><span data-i18n="guide_open_strava">Open Strava Archive ↗</span></a>
-            <span class="guide-note" data-i18n="guide_s1_note">If the Strava app opens instead, come back and paste the link in your browser.</span>
           </div>
         </div>
         <div class="guide-step">
           <span class="guide-num">2</span>
           <div class="guide-step-body">
-            <span data-i18n="guide_s2">Find Download your account and tap Get Started.</span>
+            <span data-i18n="guide_s2">Download your account → Get Started</span>
           </div>
         </div>
         <div class="guide-step">
           <span class="guide-num">3</span>
           <div class="guide-step-body">
-            <span data-i18n="guide_s3">Tap Request download.</span>
-            <div class="guide-callout" data-i18n="guide_s3_warn">Accounts are deleted there too. Don't tick anything and don't touch the part about deleting: the archive doesn't need it.</div>
+            <span data-i18n="guide_s3">Request download</span>
+            <div class="guide-callout" data-i18n="guide_s3_warn">Ignore Delete Account</div>
           </div>
         </div>
         <div class="guide-step">
           <span class="guide-num">4</span>
           <div class="guide-step-body">
-            <span data-i18n="guide_s4">Wait for Strava's email, check the spam folder too, and download the ZIP file. Don't unzip it.</span>
-          </div>
-        </div>
-        <div class="guide-step">
-          <span class="guide-num">5</span>
-          <div class="guide-step-body">
-            <span data-i18n="guide_s5">Come back to LVrunningrecap and tap I have my Strava archive. Link also on TikTok @huongnoichoisociall.</span>
+            <span data-i18n="guide_s4">Download .zip from email (don't unzip)</span>
           </div>
         </div>
       </div>
-      <p class="guide-note" data-i18n="guide_weekly_note">If the link in the email shows an error, ask for the archive again. Strava may allow that only once a week.</p>
       <div class="guide-actions">
-        <button type="button" class="btn-black" id="guideHaveArchiveBtn" data-i18n="guide_have_archive">I have my Strava archive</button>
-        <a class="guide-link" href="https://support.strava.com/hc/en-us/articles/216918437" target="_blank" rel="noopener noreferrer"><span data-i18n="guide_official">Strava's own instructions ↗</span></a>
+        <button type="button" class="btn-black" id="guideHaveArchiveBtn" data-i18n="guide_have_archive">I have my .zip</button>
+        <a class="guide-link" href="https://support.strava.com/hc/en-us/articles/216918437" target="_blank" rel="noopener noreferrer"><span data-i18n="guide_official">Strava Help ↗</span></a>
       </div>
-      <p class="guide-disclaimer" data-i18n="guide_disclaimer">LVrunningrecap is an independent app. Strava didn't make it and doesn't support it.</p>
+      <p class="guide-disclaimer" data-i18n="guide_disclaimer">Not affiliated with Strava.</p>
     </div>
   </div>
 
@@ -1711,25 +1700,23 @@
       const LANG_KEY = "lvrunningrecap_lang";
       const I18N = {
         en: {
-          nav_studio_down: "Studio ↓",
-          hero_tagline: "STRAVA 2026 • ZERO-BACKEND",
+          hero_tagline: "STRAVA 2026",
           hero_h1_a: "Turn Your",
           hero_h1_b: "2026 Runs",
           hero_h1_c: "into Stunning",
           hero_h1_d: "Reels",
-          hero_sub: "Upload your Strava .zip, preview Cream / Sphere / Overlay templates, and export 30fps MP4 locally.",
+          hero_sub: "Strava .zip → 30fps MP4",
           btn_upload: "Upload .zip",
           btn_try_demo: "Try Demo",
-          hero_guide_link: "? How to get your Strava .zip",
-          step1_title: "Get your Strava .zip",
-          step1_desc: "Request your archive on Strava & download the .zip (don't unzip).",
+          hero_guide_link: "? Get Strava .zip",
+          step1_title: "Get .zip",
           step1_cta: "Open Strava →",
-          step2_title: "Upload here",
-          step2_desc: "Tap Upload .zip (or Try Demo to preview instantly). Runs 100% locally in your browser.",
-          step3_title: "Pick template & edit",
-          step3_desc: "Choose Cream, Sphere, or Overlay (custom BG + Keep audio), 9:16 or 3:4, and customize text.",
-          step4_title: "Export & post",
-          step4_desc: "Tap Export Video (30fps MP4) or Cover PNG, then Download or Share straight to TikTok / Reels.",
+          step2_title: "Upload",
+          step2_desc: "Drop .zip",
+          step3_title: "Style",
+          step3_desc: "Pick template",
+          step4_title: "Export",
+          step4_desc: "MP4 / PNG",
           btn_guide: "? Guide",
           inapp_msg: "Open in Safari / Chrome",
           btn_copy_link: "Copy Link",
@@ -1743,7 +1730,7 @@
           tpl_sphere: "Sphere",
           tpl_overlay: "Overlay",
           btn_upload_bg: "Upload BG",
-          lbl_start_at: "Start at",
+          lbl_start_at: "Start",
           keep_audio_on: "Keep audio: ON",
           keep_audio_off: "Keep audio: OFF",
           btn_safezone: "Safezone",
@@ -1763,41 +1750,34 @@
           btn_share: "Share",
           btn_download: "Download",
           guide_back: "← Back",
-          guide_title: "How to get your archive from Strava",
-          guide_lead: "You ask for it on Strava's site, and Strava emails you a link. Sometimes it takes minutes, sometimes a few hours.",
-          guide_s1: "Open your account on Strava's site and sign in.",
+          guide_title: "Strava .zip Guide",
           guide_open_strava: "Open Strava Archive ↗",
-          guide_s1_note: "If the Strava app opens instead, come back and paste the link in your browser.",
-          guide_s2: "Find Download your account and tap Get Started.",
-          guide_s3: "Tap Request download.",
-          guide_s3_warn: "Accounts are deleted there too. Don't tick anything and don't touch the part about deleting: the archive doesn't need it.",
-          guide_s4: "Wait for Strava's email, check the spam folder too, and download the ZIP file. Don't unzip it.",
-          guide_s5: "Come back to LVrunningrecap and tap I have my Strava archive. Link also on TikTok @huongnoichoisociall.",
-          guide_weekly_note: "If the link in the email shows an error, ask for the archive again. Strava may allow that only once a week.",
-          guide_have_archive: "I have my Strava archive",
-          guide_official: "Strava's own instructions ↗",
-          guide_disclaimer: "LVrunningrecap is an independent app. Strava didn't make it and doesn't support it."
+          guide_s2: "Download your account → Get Started",
+          guide_s3: "Request download",
+          guide_s3_warn: "Ignore Delete Account",
+          guide_s4: "Download .zip from email (don't unzip)",
+          guide_have_archive: "I have my .zip",
+          guide_official: "Strava Help ↗",
+          guide_disclaimer: "Not affiliated with Strava."
         },
         vi: {
-          nav_studio_down: "Studio ↓",
-          hero_tagline: "STRAVA 2026 • KHÔNG CẦN SERVER",
+          hero_tagline: "STRAVA 2026",
           hero_h1_a: "Biến Hành Trình",
           hero_h1_b: "Chạy Bộ 2026",
           hero_h1_c: "Thành Video",
           hero_h1_d: "Reels Đỉnh Cao",
-          hero_sub: "Tải lên file .zip Strava, xem trước mẫu Cream / Sphere / Overlay và xuất MP4 30fps ngay trên máy.",
-          btn_upload: "Tải lên .zip",
-          btn_try_demo: "Xem bản Demo",
-          hero_guide_link: "? Cách lấy file .zip từ Strava",
-          step1_title: "Lấy file .zip Strava",
-          step1_desc: "Yêu cầu tải dữ liệu trên web Strava và lưu file .zip (không giải nén).",
+          hero_sub: "Strava .zip → MP4 30fps",
+          btn_upload: "Tải .zip",
+          btn_try_demo: "Xem Demo",
+          hero_guide_link: "? Lấy file .zip",
+          step1_title: "Lấy .zip",
           step1_cta: "Mở Strava →",
-          step2_title: "Tải lên tại đây",
-          step2_desc: "Bấm Tải lên .zip (hoặc Xem bản Demo để thử ngay). Xử lý 100% trên trình duyệt.",
-          step3_title: "Chọn mẫu & chỉnh sửa",
-          step3_desc: "Chọn Cream, Sphere hoặc Overlay (thêm nền + Giữ âm thanh), tỷ lệ 9:16 / 3:4 và sửa chữ.",
-          step4_title: "Xuất video & đăng",
-          step4_desc: "Bấm Xuất Video (MP4 30fps) hoặc Ảnh bìa PNG, sau đó tải về hoặc chia sẻ lên TikTok / Reels.",
+          step2_title: "Tải lên",
+          step2_desc: "Thả .zip",
+          step3_title: "Tùy chỉnh",
+          step3_desc: "Chọn mẫu",
+          step4_title: "Xuất file",
+          step4_desc: "MP4 / PNG",
           btn_guide: "? Hướng dẫn",
           inapp_msg: "Mở bằng Safari / Chrome",
           btn_copy_link: "Chép Link",
@@ -1821,30 +1801,25 @@
           btn_free_mode: "Tự do",
           btn_play: "Phát",
           btn_pause: "Tạm dừng",
-          ph_name: "Tên của bạn",
+          ph_name: "Tên",
           ph_badge: "Danh hiệu",
-          ph_quote: "Câu trích dẫn",
-          ph_bottom: "Dòng chân trang",
+          ph_quote: "Châm ngôn",
+          ph_bottom: "Dòng cuối",
           btn_export_video: "Xuất Video",
           btn_cancel: "Hủy",
           btn_cover_png: "Ảnh bìa PNG",
           btn_share: "Chia sẻ",
           btn_download: "Tải xuống",
           guide_back: "← Quay lại",
-          guide_title: "Cách lấy file dữ liệu từ Strava",
-          guide_lead: "Bạn yêu cầu tải dữ liệu trên web Strava, Strava sẽ gửi link qua email. Có thể mất vài phút hoặc vài giờ.",
-          guide_s1: "Mở trang tài khoản trên web Strava và đăng nhập.",
-          guide_open_strava: "Mở trang tải Strava ↗",
-          guide_s1_note: "Nếu điện thoại tự mở app Strava, hãy quay lại và dán link vào trình duyệt Safari/Chrome.",
-          guide_s2: "Tìm mục Download your account (Tải xuống tài khoản) và bấm Get Started.",
-          guide_s3: "Bấm Request download (Yêu cầu tải xuống).",
-          guide_s3_warn: "Trang này có cả mục xóa tài khoản. Đừng tick bất cứ ô nào và đừng bấm xóa: lấy file dữ liệu không cần xóa tài khoản.",
-          guide_s4: "Chờ email từ Strava (kiểm tra cả mục Spam) rồi tải file .zip về. Không cần giải nén.",
-          guide_s5: "Quay lại LVrunningrecap và bấm Tôi đã có file Strava. Link hướng dẫn cũng có trên TikTok @huongnoichoisociall.",
-          guide_weekly_note: "Nếu link trong email báo lỗi, hãy yêu cầu lại. Strava có thể chỉ cho phép tạo mới 1 lần/tuần.",
-          guide_have_archive: "Tôi đã có file Strava",
-          guide_official: "Hướng dẫn chính thức từ Strava ↗",
-          guide_disclaimer: "LVrunningrecap là ứng dụng độc lập, không trực thuộc và không được Strava phát triển."
+          guide_title: "Hướng dẫn lấy .zip Strava",
+          guide_open_strava: "Mở Strava Archive ↗",
+          guide_s2: "Download your account → Get Started",
+          guide_s3: "Bấm Request download",
+          guide_s3_warn: "Bỏ qua mục Delete Account",
+          guide_s4: "Tải file .zip từ email (không giải nén)",
+          guide_have_archive: "Tôi đã có file .zip",
+          guide_official: "Trợ giúp Strava ↗",
+          guide_disclaimer: "Không trực thuộc Strava."
         }
       };
 
