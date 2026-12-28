@@ -414,7 +414,9 @@
       .howto-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 768px) {
-      .howto-grid { grid-template-columns: 1fr; gap: 10px; }
+      .howto-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .howto-card { padding: 10px 12px; gap: 5px; }
+      .howto-title { font-size: 13px; }
       .lang-btn { min-height: 36px; padding: 0 11px; }
     }
 
@@ -1165,28 +1167,80 @@
     .guide-link { font-size: 12.5px; font-weight: 700; color: var(--cobalt); text-align: center; text-decoration: none; }
     .guide-disclaimer { font-size: 11px; line-height: 1.4; color: var(--subtle); text-align: center; padding-top: 4px; border-top: 1px solid var(--border); }
 
-    /* Mobile (<= 768px) */
+    /* Mobile (<= 768px, optimized for 390x844 iPhone) */
     @media (max-width: 768px) {
-      .landing-hero { padding: calc(18px + env(safe-area-inset-top, 0px)) 12px 24px; gap: 20px; }
-      .m-card { width: 158px; padding: 12px; }
-      .m-stat { font-size: 26px; }
-      .topbar { padding: env(safe-area-inset-top, 0px) 12px 0; }
+      .landing-hero {
+        min-height: 100dvh;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 12px 18px;
+        gap: 14px;
+      }
+      .hero-center { gap: 10px; }
+      .hero-h1 { font-size: clamp(2rem, 8.5vw, 3rem); line-height: 1.04; }
+      .hero-cta-row { width: 100%; gap: 8px; }
+      .hero-btn-primary, .hero-btn-sec { min-height: 48px; flex: 1 1 140px; justify-content: center; padding: 0 16px; }
+      .marquee-wrap { padding: 10px 0 8px; }
+      .marquee-track { gap: 14px; }
+      .m-card { height: 162px; width: auto; aspect-ratio: 3 / 4; padding: 10px; }
+      .m-svg { height: 68px; }
+      .m-stat { font-size: 21px; }
+      .m-badge { font-size: 8px; padding: 2px 6px; }
+
+      .topbar { padding: env(safe-area-inset-top, 0px) 10px 0; }
+      .topbar-inner { min-height: 54px; gap: 6px; padding: 6px 0; }
+      .brand-name { font-size: 15px; }
+      .tb-left, .tb-right { gap: 6px; }
+
       .studio-shell {
         grid-template-columns: minmax(0, 1fr);
-        padding: 12px 12px 16px;
-        gap: 12px;
+        padding: 10px 12px 12px;
+        gap: 10px;
       }
       .preview-col { position: static; }
       .canvas-stage {
-        height: auto;
-        max-height: 70dvh;
-        width: min(100%, 340px);
+        height: 52dvh;
+        max-height: 52dvh;
+        width: auto;
+        max-width: 100%;
       }
-      .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .inputs-grid { grid-template-columns: 1fr; }
-      .field-input, .tb-select, .free-select { font-size: 16px; min-height: 44px; }
-      .pill-switch, .tb-pill, .btn-lime, .btn-demo-ico, .btn-outline, .sport-pill { min-height: 44px; }
+      .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .tpl-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
       .tpl-card { flex-direction: column; align-items: center; text-align: center; padding: 8px 6px; gap: 5px; }
+      .mode-row { flex-wrap: wrap; gap: 6px; }
+      .inputs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .field-input, .tb-select, .free-select { font-size: 16px; min-height: 44px; padding: 0 10px; }
+      .pill-switch, .tb-pill, .btn-lime, .btn-demo-ico, .btn-outline, .sport-pill { min-height: 44px; }
+
+      /* Sticky Bottom Export Bar */
+      .export-card {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        border-radius: 18px 18px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        background: rgba(19, 19, 19, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+      }
+      .site-footer {
+        padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      }
+
+      /* Bottom-Sheet Modals */
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal-card, .guide-modal-card {
+        max-width: 100%;
+        width: 100%;
+        max-height: 92dvh;
+        border-radius: 24px 24px 0 0;
+        padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+        overflow-y: auto;
+      }
     }
   </style>
 </head>
