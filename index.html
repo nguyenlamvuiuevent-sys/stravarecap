@@ -99,6 +99,225 @@
       transform: scale(0.96);
     }
 
+    /* ANIMATED MARQUEE HERO SECTION (#131313, min-height: 100dvh) */
+    .landing-hero {
+      position: relative;
+      min-height: 100dvh;
+      width: 100%;
+      background-color: #131313;
+      background-image:
+        radial-gradient(ellipse 68% 45% at 50% 0%, rgba(28, 70, 245, 0.28), transparent 70%),
+        radial-gradient(ellipse 40% 30% at 82% 20%, rgba(210, 255, 82, 0.08), transparent 70%),
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: calc(28px + env(safe-area-inset-top, 0px)) 16px 36px;
+      overflow-x: clip;
+      gap: 28px;
+    }
+    .hero-top-nav {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hero-center {
+      max-width: 780px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      margin: auto 0;
+    }
+    .hero-tagline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(210, 255, 82, 0.35);
+      background: rgba(210, 255, 82, 0.1);
+      color: var(--lime);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      animation: heroFadeUp 0.55s var(--ease) both;
+    }
+    .hero-h1 {
+      font-family: var(--font-head);
+      font-size: clamp(36px, 6.2vw, 72px);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      color: #FFFFFF;
+    }
+    .hero-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: heroFadeUp 0.6s var(--ease) forwards;
+    }
+    .hero-word.accent { color: var(--lime); }
+    .hero-sub {
+      max-width: 600px;
+      font-size: clamp(14px, 1.8vw, 17px);
+      line-height: 1.5;
+      color: #A6A6B0;
+      animation: heroFadeUp 0.65s var(--ease) 0.25s both;
+    }
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      animation: heroFadeUp 0.65s var(--ease) 0.34s both;
+    }
+    .hero-btn-primary {
+      min-height: 48px;
+      padding: 0 24px;
+      border-radius: 999px;
+      border: none;
+      background: var(--lime);
+      color: #131313;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.14s var(--ease), filter 0.16s var(--ease);
+    }
+    .hero-btn-sec {
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 1.5px solid #35353B;
+      background: rgba(255, 255, 255, 0.04);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.14s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
+    }
+    @media (hover: hover) {
+      .hero-btn-primary:hover { filter: brightness(0.94); }
+      .hero-btn-sec:hover { border-color: var(--lime); color: var(--lime); }
+    }
+    .hero-guide-link {
+      border: none;
+      background: transparent;
+      color: #9A9AA4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      animation: heroFadeUp 0.65s var(--ease) 0.42s both;
+    }
+    @media (hover: hover) { .hero-guide-link:hover { color: var(--lime); } }
+
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bottom Animated 3:4 Card Marquee (Pure CSS 60fps) */
+    .marquee-wrap {
+      width: 100%;
+      max-width: 1360px;
+      overflow: hidden;
+      padding: 18px 0 14px;
+      -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+      mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 20px;
+      width: max-content;
+      animation: marqueeScroll 40s linear infinite;
+      will-change: transform;
+    }
+    @media (hover: hover) {
+      .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+    }
+    @keyframes marqueeScroll {
+      from { transform: translateX(-50%); }
+      to { transform: translateX(0%); }
+    }
+    .m-card {
+      width: 196px;
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      position: relative;
+    }
+    .m-card:nth-child(odd) { transform: rotate(-2deg); }
+    .m-card:nth-child(even) { transform: rotate(4deg); }
+    .m-cream { background: linear-gradient(160deg, #FFFDF5 0%, #FFE6D5 100%); color: #131313; }
+    .m-sphere { background: #F3F0E8; color: #111111; }
+    .m-overlay { background: linear-gradient(165deg, #0D0F14 0%, #1C2436 100%); color: #FFFFFF; }
+    .m-cobalt { background: linear-gradient(165deg, #1C46F5 0%, #122FA8 100%); color: #FFFFFF; }
+    .m-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+    .m-svg {
+      width: 100%;
+      height: 110px;
+      display: block;
+    }
+    .m-stat {
+      font-family: 'Anton', var(--font-head);
+      font-size: 32px;
+      line-height: 0.95;
+      letter-spacing: 0.01em;
+    }
+    .m-badge {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track { animation: none; transform: none; }
+      .hero-tagline, .hero-word, .hero-sub, .hero-cta-row, .hero-guide-link {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+
     /* COMPACT TOP HEADER BAR (#131313, ~60px) */
     .topbar {
       position: sticky;
@@ -840,6 +1059,9 @@
 
     /* Mobile (<= 768px) */
     @media (max-width: 768px) {
+      .landing-hero { padding: calc(18px + env(safe-area-inset-top, 0px)) 12px 24px; gap: 20px; }
+      .m-card { width: 158px; padding: 12px; }
+      .m-stat { font-size: 26px; }
       .topbar { padding: env(safe-area-inset-top, 0px) 12px 0; }
       .studio-shell {
         grid-template-columns: minmax(0, 1fr);
@@ -864,8 +1086,206 @@
   <input type="file" id="fileInput" multiple accept=".zip,.csv,.gpx,.tcx,.fit,.gz,application/zip,application/x-zip-compressed,text/csv" hidden />
   <input type="file" id="bgMediaInput" accept="video/*,image/*" hidden />
 
+  <!-- ANIMATED MARQUEE HERO SECTION -->
+  <section class="landing-hero" id="landingHero" aria-label="Intro">
+    <div class="hero-top-nav">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="20" height="20" fill="none">
+            <rect x="5" y="8" width="22" height="16" rx="7" stroke="#131313" stroke-opacity="0.28" stroke-width="2.6"/>
+            <path d="M12 8H20C23.866 8 27 11.134 27 15V17C27 20.866 23.866 24 20 24H12C8.134 24 5 20.866 5 17V15.5" stroke="#131313" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="5" cy="15.5" r="2.4" fill="#131313"/>
+          </svg>
+        </div>
+        <span class="brand-name">LVrunningrecap</span>
+      </div>
+      <a href="#studio" class="tb-pill" style="text-decoration:none;">Studio ↓</a>
+    </div>
+
+    <div class="hero-center">
+      <span class="hero-tagline">STRAVA 2026 • ZERO-BACKEND</span>
+      <h1 class="hero-h1">
+        <span class="hero-word" style="animation-delay:0.04s">Turn</span>
+        <span class="hero-word" style="animation-delay:0.09s">Your</span>
+        <span class="hero-word accent" style="animation-delay:0.14s">2026 Runs</span>
+        <span class="hero-word" style="animation-delay:0.19s">into</span>
+        <span class="hero-word" style="animation-delay:0.24s">Stunning</span>
+        <span class="hero-word accent" style="animation-delay:0.29s">Reels</span>
+      </h1>
+      <p class="hero-sub">Upload your Strava .zip, preview Cream / Sphere / Overlay templates, and export 30fps MP4 locally.</p>
+      <div class="hero-cta-row">
+        <button type="button" class="hero-btn-primary" id="heroUploadBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Upload .zip</span>
+        </button>
+        <button type="button" class="hero-btn-sec" id="heroDemoBtn">
+          <span>Try Demo</span>
+          <span>↓</span>
+        </button>
+      </div>
+      <button type="button" class="hero-guide-link" id="heroGuideLink">? How to get your Strava .zip</button>
+    </div>
+
+    <!-- Pure CSS Seamless 3:4 Template Marquee -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee-track">
+        <!-- Set A (6 cards) -->
+        <div class="m-card m-cream">
+          <span class="m-tag">CREAM • 2026</span>
+          <svg class="m-svg" viewBox="0 0 140 100" fill="none">
+            <path d="M25 65 C15 28, 60 12, 95 26 C125 38, 122 76, 84 82 C52 88, 32 80, 25 65Z" stroke="rgba(19,19,19,0.16)" stroke-width="3"/>
+            <path d="M34 58 C28 24, 72 18, 102 34 C122 46, 114 78, 76 76 C48 74, 38 72, 34 58Z" stroke="#FC6412" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="m-stat">447 KM</div>
+            <span class="m-badge" style="background:#131313;color:#D2FF52;">HALF MARATHON</span>
+          </div>
+        </div>
+
+        <div class="m-card m-sphere">
+          <span class="m-tag">SPHERE • 3D</span>
+          <svg class="m-svg" viewBox="0 0 140 100" fill="none">
+            <circle cx="70" cy="50" r="38" stroke="rgba(17,17,17,0.22)" stroke-width="2"/>
+            <ellipse cx="70" cy="50" rx="18" ry="38" stroke="rgba(17,17,17,0.22)" stroke-width="1.8"/>
+            <ellipse cx="70" cy="50" rx="38" ry="13" stroke="rgba(17,17,17,0.2)" stroke-width="1.8"/>
+            <path d="M46 56 C44 34, 78 24, 92 40 C102 52, 88 72, 64 70" stroke="#FC4C02" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="m-stat">142 RUNS</div>
+            <span class="m-badge" style="background:#111111;color:#FFFFFF;">JAN → DEC</span>
+          </div>
+        </div>
+
+        <div class="m-card m-overlay">
+          <span class="m-tag">OVERLAY • CAPCUT</span>
+          <svg class="m-svg" viewBox="0 0 140 100" fill="none">
+            <path d="M22 62 C30 22, 82 14, 108 36 C126 52, 104 84, 64 80" stroke="rgba(255,255,255,0.24)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M36 68 C32 32, 76 22, 100 44 C112 56, 98 76, 68 74" stroke="#FC6412" stroke-width="4.2" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="m-stat">21.1 KM</div>
+            <span class="m-badge" style="background:rgba(255,255,255,0.16);color:#D2FF52;">SCREEN BLEND</span>
+          </div>
+        </div>
+
+        <div class="m-card m-cobalt">
+          <span class="m-tag">FREE MODE • 30FPS</span>
+          <svg class="m-svg" viewBox="0 0 140 100" fill="none">
+            <rect x="20" y="18" width="100" height="64" rx="12" stroke="#D2FF52" stroke-dasharray="5 4" stroke-width="2"/>
+            <path d="M36 62 L58 36 L82 54 L106 30" stroke="#D2FF52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="m-stat">4:58 /KM</div>
+            <span class="m-badge" style="background:#D2FF52;color:#131313;">DRAG &amp; SNAP</span>
+          </div>
+        </div>
+
+        <div class="m-card m-cream">
+          <span class="m-tag">YEAR IN SPORT</span>
+          <svg class="m-svg" viewBox="0 0 140 100" fill="none">
+            <path d="M30 48 C40 18, 96 18, 110 48 C118 68, 86 86, 54 80 C28 74, 24 62, 30 48Z" stroke="rgba(19,19,19,0.18)" stroke-width="3"/>
+            <path d="M40 52 C48 26, 88 28, 98 50 C104 64, 82 76, 56 72" stroke="#FC6412" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="m-stat">+3,420 M</div>
+            <span class="m-badge" style="background:#131313;color:#FFFFFF;">ELEVATION</span>
+          </div>
+        </div>
+
+        <div class="m-card m-overlay">
+          <span class="m-tag">MP4 • OFFLINE</span>
+          <svg class="m-svg" viewBox="0 0 140 100" fill="none">
+            <circle cx="70" cy="50" r="34" stroke="rgba(210,255,82,0.3)" stroke-width="3"/>
+            <path d="M70 16 A34 34 0 1 1 38 62" stroke="#D2FF52" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="38" cy="62" r="5" fill="#D2FF52"/>
+          </svg>
+          <div>
+            <div class="m-stat">100% LOCAL</div>
+            <span class="m-badge" style="background:#D2FF52;color:#131313;">ZERO SERVER</span>
+          </div>
+        </div>
+
+        <!-- Set B (exact duplicate for seamless loop) -->
+        <div class="m-card m-cream">
+          <span class="m-tag">CREAM • 2026</span>
+          <svg class="m-svg" viewBox="0 0 140 100" fill="none">
+            <path d="M25 65 C15 28, 60 12, 95 26 C125 38, 122 76, 84 82 C52 88, 32 80, 25 65Z" stroke="rgba(19,19,19,0.16)" stroke-width="3"/>
+            <path d="M34 58 C28 24, 72 18, 102 34 C122 46, 114 78, 76 76 C48 74, 38 72, 34 58Z" stroke="#FC6412" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="m-stat">447 KM</div>
+            <span class="m-badge" style="background:#131313;color:#D2FF52;">HALF MARATHON</span>
+          </div>
+        </div>
+
+        <div class="m-card m-sphere">
+          <span class="m-tag">SPHERE • 3D</span>
+          <svg class="m-svg" viewBox="0 0 140 100" fill="none">
+            <circle cx="70" cy="50" r="38" stroke="rgba(17,17,17,0.22)" stroke-width="2"/>
+            <ellipse cx="70" cy="50" rx="18" ry="38" stroke="rgba(17,17,17,0.22)" stroke-width="1.8"/>
+            <ellipse cx="70" cy="50" rx="38" ry="13" stroke="rgba(17,17,17,0.2)" stroke-width="1.8"/>
+            <path d="M46 56 C44 34, 78 24, 92 40 C102 52, 88 72, 64 70" stroke="#FC4C02" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="m-stat">142 RUNS</div>
+            <span class="m-badge" style="background:#111111;color:#FFFFFF;">JAN → DEC</span>
+          </div>
+        </div>
+
+        <div class="m-card m-overlay">
+          <span class="m-tag">OVERLAY • CAPCUT</span>
+          <svg class="m-svg" viewBox="0 0 140 100" fill="none">
+            <path d="M22 62 C30 22, 82 14, 108 36 C126 52, 104 84, 64 80" stroke="rgba(255,255,255,0.24)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M36 68 C32 32, 76 22, 100 44 C112 56, 98 76, 68 74" stroke="#FC6412" stroke-width="4.2" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="m-stat">21.1 KM</div>
+            <span class="m-badge" style="background:rgba(255,255,255,0.16);color:#D2FF52;">SCREEN BLEND</span>
+          </div>
+        </div>
+
+        <div class="m-card m-cobalt">
+          <span class="m-tag">FREE MODE • 30FPS</span>
+          <svg class="m-svg" viewBox="0 0 140 100" fill="none">
+            <rect x="20" y="18" width="100" height="64" rx="12" stroke="#D2FF52" stroke-dasharray="5 4" stroke-width="2"/>
+            <path d="M36 62 L58 36 L82 54 L106 30" stroke="#D2FF52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="m-stat">4:58 /KM</div>
+            <span class="m-badge" style="background:#D2FF52;color:#131313;">DRAG &amp; SNAP</span>
+          </div>
+        </div>
+
+        <div class="m-card m-cream">
+          <span class="m-tag">YEAR IN SPORT</span>
+          <svg class="m-svg" viewBox="0 0 140 100" fill="none">
+            <path d="M30 48 C40 18, 96 18, 110 48 C118 68, 86 86, 54 80 C28 74, 24 62, 30 48Z" stroke="rgba(19,19,19,0.18)" stroke-width="3"/>
+            <path d="M40 52 C48 26, 88 28, 98 50 C104 64, 82 76, 56 72" stroke="#FC6412" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="m-stat">+3,420 M</div>
+            <span class="m-badge" style="background:#131313;color:#FFFFFF;">ELEVATION</span>
+          </div>
+        </div>
+
+        <div class="m-card m-overlay">
+          <span class="m-tag">MP4 • OFFLINE</span>
+          <svg class="m-svg" viewBox="0 0 140 100" fill="none">
+            <circle cx="70" cy="50" r="34" stroke="rgba(210,255,82,0.3)" stroke-width="3"/>
+            <path d="M70 16 A34 34 0 1 1 38 62" stroke="#D2FF52" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="38" cy="62" r="5" fill="#D2FF52"/>
+          </svg>
+          <div>
+            <div class="m-stat">100% LOCAL</div>
+            <span class="m-badge" style="background:#D2FF52;color:#131313;">ZERO SERVER</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- COMPACT TOP HEADER BAR (#131313) -->
-  <header class="topbar">
+  <header class="topbar" id="studio">
     <div class="topbar-inner">
       <div class="tb-left">
         <div class="brand">
@@ -1610,6 +2030,7 @@
             applyFilters();
             statusEl.textContent = "READY";
             console.log("[LVUP] Import complete. Years:", years, "| Active year:", state.yearFilter);
+            document.getElementById("studio")?.scrollIntoView({ behavior: "smooth", block: "start" });
           } else {
             flashStatus("0 rows", 5000);
           }
@@ -2446,6 +2867,13 @@
       // Drag/Drop & Upload
       const fileInput = document.getElementById("fileInput");
       document.getElementById("uploadTriggerBtn").addEventListener("click", () => fileInput.click());
+      document.getElementById("heroUploadBtn").addEventListener("click", () => fileInput.click());
+      document.getElementById("heroDemoBtn").addEventListener("click", () => {
+        document.getElementById("studio").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      document.getElementById("heroGuideLink").addEventListener("click", () => {
+        document.getElementById("guideModal").classList.add("show");
+      });
       fileInput.addEventListener("change", (e) => { handleFiles(e.target.files); fileInput.value = ""; });
 
       const dz = document.getElementById("dropzone");
