@@ -2762,10 +2762,34 @@
         document.getElementById("freeColor").value = cfg.color;
       }
 
-      // EXPORT ENGINE: Primary WebCodecs + mp4-muxer (30fps offline MP4), Fallback MediaRecorder
+      function seekVideo(videoEl, targetTime) {
+        return new Promise((resolve) => {
+          if (!videoEl || videoEl.readyState < 1) { resolve(); return; }
+          const dur = Number.isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : null;
+          const clamped = dur ? Math.max(0, Math.min(dur - 0.05, targetTime % dur)) : Math.max(0, targetTime);
+          if (Math.abs(videoEl.currentTime - clamped) < 0.015) { resolve(); return; }
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            videoEl.removeEventListener("seeked", finish);
+            resolve();
+          };
+          const timer = setTimeout(finish, 250);
+          videoEl.addEventListener("seeked", finish, { once: true });
+          try { videoEl.currentTime = clamped; } catch (_) { finish(); }
+        });
+      }
+
+      // EXPORT ENGINE: Primary WebCodecs + mp4-muxer (30fps offline MP4), Auto-Fallback MediaRecorder
       async function exportVideo() {
-        if (state.exporting) return;
+        if (state.exporting) {
+          state.exportCancelled = true;
+          return;
+        }
         state.exporting = true;
+        state.exportCancelled = false;
         const wasPlaying = state.playing;
         state.playing = false;
 
@@ -2775,107 +2799,186 @@
         const barFill = document.getElementById("expBarFill");
         const btnLbl = document.getElementById("exportBtnLabel");
         progBox.classList.add("show");
-        btnLbl.textContent = "Rendering...";
+        barFill.style.width = "0%";
+        pctTxt.textContent = "0%";
+        stageTxt.textContent = "Preparing...";
+        btnLbl.textContent = "Cancel";
 
         const fps = 30;
         const totalFrames = Math.round(state.duration * fps);
         const { w, h } = getCanvasDims();
 
-        let webCodecsCodec = null;
-        if (typeof VideoEncoder !== "undefined" && typeof VideoFrame !== "undefined" && window.Mp4Muxer && !(state.keepAudio && state.bgType === "video")) {
-          const candidates = ["avc1.64002a", "avc1.4d002a", "avc1.42002a", "avc1.420028"];
-          for (const codec of candidates) {
-            try {
-              const sup = await VideoEncoder.isConfigSupported({ codec, width: w, height: h, bitrate: 6_500_000, framerate: fps });
-              if (sup?.supported) { webCodecsCodec = codec; break; }
-            } catch (_) {}
-          }
-        }
-
         try {
-          if (webCodecsCodec) {
-            const muxer = new Mp4Muxer.Muxer({
-              target: new Mp4Muxer.ArrayBufferTarget(),
-              video: { codec: "avc", width: w, height: h },
-              fastStart: "in-memory",
-            });
-            const encoder = new VideoEncoder({
-              output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-              error: (err) => console.error(err),
-            });
-            encoder.configure({
-              codec: webCodecsCodec,
-              width: w,
-              height: h,
-              bitrate: 6_500_000,
-              framerate: fps,
-            });
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
 
-            for (let f = 0; f < totalFrames; f++) {
-              const t = f / fps;
-              if (state.bgType === "video" && state.bgEl) {
-                state.bgEl.currentTime = state.bgStart + t;
-                await new Promise((r) => setTimeout(r, 12));
+          let exported = false;
+          const canTryWebCodecs =
+            typeof VideoEncoder !== "undefined" &&
+            typeof VideoFrame !== "undefined" &&
+            window.Mp4Muxer &&
+            typeof window.Mp4Muxer.Muxer === "function" &&
+            !(state.keepAudio && state.bgType === "video");
+
+          if (canTryWebCodecs) {
+            let encoderConfig = null;
+            const codecs = ["avc1.42002a", "avc1.4d002a", "avc1.64002a"];
+            const hwModes = [undefined, "prefer-software"];
+            outer: for (const hw of hwModes) {
+              for (const codec of codecs) {
+                for (const useAvcOpt of [true, false]) {
+                  const cfg = {
+                    codec,
+                    width: w,
+                    height: h,
+                    bitrate: 6_500_000,
+                    framerate: fps,
+                  };
+                  if (hw) cfg.hardwareAcceleration = hw;
+                  if (useAvcOpt) cfg.avc = { format: "avc" };
+                  try {
+                    const sup = await VideoEncoder.isConfigSupported(cfg);
+                    if (sup?.supported) { encoderConfig = sup.config || cfg; break outer; }
+                  } catch (_) {}
+                }
               }
-              renderCanvasFrame(t, true);
-              const frame = new VideoFrame(canvas, { timestamp: Math.round((f * 1_000_000) / fps) });
-              encoder.encode(frame, { keyFrame: f % 60 === 0 });
-              frame.close();
-              if (f % 6 === 0 || f === totalFrames - 1) {
-                const pct = Math.round(((f + 1) / totalFrames) * 100);
-                stageTxt.textContent = `${f + 1}/${totalFrames}`;
+            }
+
+            if (encoderConfig) {
+              let encoder = null;
+              let encoderErr = null;
+              try {
+                const muxer = new window.Mp4Muxer.Muxer({
+                  target: new window.Mp4Muxer.ArrayBufferTarget(),
+                  video: { codec: "avc", width: w, height: h },
+                  fastStart: "in-memory",
+                });
+                encoder = new VideoEncoder({
+                  output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+                  error: (err) => { encoderErr = err; console.error("WebCodecs error:", err); },
+                });
+                encoder.configure(encoderConfig);
+
+                for (let f = 0; f < totalFrames; f++) {
+                  if (state.exportCancelled) break;
+                  if (encoderErr || encoder.state === "closed") {
+                    throw encoderErr || new Error("VideoEncoder closed");
+                  }
+                  const t = f / fps;
+                  if (state.bgType === "video" && state.bgEl) {
+                    await seekVideo(state.bgEl, state.bgStart + t);
+                  }
+                  renderCanvasFrame(t, true);
+
+                  if (encoder.encodeQueueSize > 4) {
+                    await new Promise((resolve) => {
+                      let settled = false;
+                      const done = () => { if (!settled) { settled = true; clearTimeout(tmo); resolve(); } };
+                      const tmo = setTimeout(done, 250);
+                      encoder.addEventListener("dequeue", done, { once: true });
+                    });
+                  }
+
+                  const frame = new VideoFrame(canvas, { timestamp: Math.round((f * 1_000_000) / fps) });
+                  try {
+                    encoder.encode(frame, { keyFrame: f % 60 === 0 });
+                  } finally {
+                    frame.close();
+                  }
+
+                  if (f % 6 === 0 || f === totalFrames - 1) {
+                    const pct = Math.round(((f + 1) / totalFrames) * 100);
+                    stageTxt.textContent = `MP4 ${f + 1}/${totalFrames}`;
+                    pctTxt.textContent = `${pct}%`;
+                    barFill.style.width = `${pct}%`;
+                    await new Promise((r) => setTimeout(r, 0));
+                  }
+                }
+
+                if (!state.exportCancelled) {
+                  await encoder.flush();
+                  if (encoderErr) throw encoderErr;
+                  muxer.finalize();
+                  const blob = new Blob([muxer.target.buffer], { type: "video/mp4" });
+                  if (blob.size > 1000) {
+                    showExportModal(blob, "mp4");
+                    exported = true;
+                  } else {
+                    throw new Error("Empty MP4 buffer");
+                  }
+                }
+              } catch (wcErr) {
+                console.warn("WebCodecs failed, falling back to MediaRecorder:", wcErr);
+              } finally {
+                if (encoder && encoder.state !== "closed") {
+                  try { encoder.close(); } catch (_) {}
+                }
+              }
+            }
+          }
+
+          if (!exported && !state.exportCancelled) {
+            if (typeof MediaRecorder !== "undefined") {
+              const stream = canvas.captureStream(fps);
+              if (state.keepAudio && state.bgType === "video" && state.bgEl?.captureStream) {
+                try {
+                  await seekVideo(state.bgEl, state.bgStart);
+                  state.bgEl.muted = false;
+                  await state.bgEl.play();
+                  state.bgEl.captureStream().getAudioTracks().forEach((tr) => stream.addTrack(tr));
+                } catch (_) {}
+              }
+              const mimeList = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+              const canCheck = typeof MediaRecorder.isTypeSupported === "function";
+              const mime = canCheck ? (mimeList.find((m) => MediaRecorder.isTypeSupported(m)) || "") : "";
+              const ext = mime.includes("mp4") ? "mp4" : "webm";
+              const rec = mime
+                ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 })
+                : new MediaRecorder(stream);
+              const chunks = [];
+              rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+              const doneP = new Promise((res) => { rec.onstop = res; });
+              rec.start(500);
+
+              const t0 = performance.now();
+              while (!state.exportCancelled) {
+                const elapsed = (performance.now() - t0) / 1000;
+                if (elapsed >= state.duration) break;
+                renderCanvasFrame(elapsed, true);
+                const pct = Math.min(100, Math.round((elapsed / state.duration) * 100));
+                stageTxt.textContent = `REC ${elapsed.toFixed(1)}s`;
                 pctTxt.textContent = `${pct}%`;
                 barFill.style.width = `${pct}%`;
-                await new Promise((r) => setTimeout(r, 0));
+                await new Promise((r) => requestAnimationFrame(r));
               }
-            }
-            await encoder.flush();
-            muxer.finalize();
-            const blob = new Blob([muxer.target.buffer], { type: "video/mp4" });
-            showExportModal(blob, "mp4");
-          } else if (typeof MediaRecorder !== "undefined") {
-            // Fallback MediaRecorder with safe MIME detection
-            const stream = canvas.captureStream(fps);
-            if (state.keepAudio && state.bgType === "video" && state.bgEl?.captureStream) {
-              try {
-                state.bgEl.currentTime = state.bgStart;
-                state.bgEl.muted = false;
-                await state.bgEl.play();
-                state.bgEl.captureStream().getAudioTracks().forEach((tr) => stream.addTrack(tr));
-              } catch (_) {}
-            }
-            const mimeList = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
-            const mime = mimeList.find((m) => MediaRecorder.isTypeSupported(m)) || "";
-            const ext = mime.includes("mp4") ? "mp4" : "webm";
-            const rec = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 }) : new MediaRecorder(stream);
-            const chunks = [];
-            rec.ondataavailable = (ev) => { if (ev.data.size) chunks.push(ev.data); };
-            const doneP = new Promise((res) => { rec.onstop = res; });
-            rec.start();
+              if (rec.state !== "inactive") rec.stop();
+              await doneP;
+              if (state.bgType === "video" && state.bgEl) { state.bgEl.pause(); state.bgEl.muted = true; }
 
-            const t0 = performance.now();
-            while (true) {
-              const elapsed = (performance.now() - t0) / 1000;
-              if (elapsed >= state.duration) break;
-              renderCanvasFrame(elapsed, true);
-              const pct = Math.min(100, Math.round((elapsed / state.duration) * 100));
-              stageTxt.textContent = `${elapsed.toFixed(1)}s`;
-              pctTxt.textContent = `${pct}%`;
-              barFill.style.width = `${pct}%`;
-              await new Promise((r) => requestAnimationFrame(r));
+              if (!state.exportCancelled) {
+                const blob = new Blob(chunks, { type: mime || "video/webm" });
+                if (chunks.length > 0 && blob.size > 1000) {
+                  showExportModal(blob, ext);
+                  exported = true;
+                } else {
+                  stageTxt.textContent = "Empty file - Retry";
+                }
+              }
+            } else {
+              stageTxt.textContent = "Unsupported";
             }
-            rec.stop();
-            await doneP;
-            if (state.bgType === "video" && state.bgEl) { state.bgEl.pause(); state.bgEl.muted = true; }
-            showExportModal(new Blob(chunks, { type: mime || "video/webm" }), ext);
-          } else {
-            stageTxt.textContent = "Unsupported";
+          }
+
+          if (state.exportCancelled) {
+            stageTxt.textContent = "Cancelled";
           }
         } catch (err) {
           console.error("Export error:", err);
           stageTxt.textContent = "Retry";
         } finally {
           state.exporting = false;
+          state.exportCancelled = false;
           state.playing = wasPlaying;
           btnLbl.textContent = "Export Video";
           document.getElementById("musicSyncTip").classList.add("show");
@@ -2889,16 +2992,30 @@
         state.lastUrl = URL.createObjectURL(blob);
         const vid = document.getElementById("resultVideo");
         vid.src = state.lastUrl;
+        vid.load();
         document.getElementById("resultFormatTag").textContent = `${ext.toUpperCase()} READY`;
         document.getElementById("resultModal").classList.add("show");
       }
 
       function exportCoverPng() {
         renderCanvasFrame(25.8, true);
-        const a = document.createElement("a");
-        a.download = `LVrunningrecap-${state.yearFilter}.png`;
-        a.href = canvas.toDataURL("image/png");
-        a.click();
+        const filename = `LVrunningrecap-${state.yearFilter}.png`;
+        if (typeof canvas.toBlob === "function") {
+          canvas.toBlob((blob) => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.download = filename;
+            a.href = url;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+          }, "image/png");
+        } else {
+          const a = document.createElement("a");
+          a.download = filename;
+          a.href = canvas.toDataURL("image/png");
+          a.click();
+        }
       }
 
       // Animation Loop
@@ -3030,6 +3147,7 @@
         state.bgUrl = url;
         if (f.type.startsWith("video/")) {
           const v = document.createElement("video");
+          v.crossOrigin = "anonymous";
           v.src = url; v.muted = true; v.playsInline = true; v.loop = true;
           v.addEventListener("loadedmetadata", () => {
             document.getElementById("bgStartScrubber").max = Math.max(0, Math.floor(v.duration - 2));
@@ -3038,6 +3156,7 @@
           state.bgType = "video"; state.bgEl = v;
         } else {
           const img = new Image();
+          img.crossOrigin = "anonymous";
           img.src = url;
           state.bgType = "image"; state.bgEl = img;
         }
