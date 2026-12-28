@@ -2034,6 +2034,28 @@
         return normalizePoints(pts);
       }
 
+      function parseStravaDate(raw) {
+        if (!raw) return null;
+        const s = String(raw).trim();
+        if (!s) return null;
+        // Vietnamese Strava format: "21:48:09 10 thg 10, 2026" or "10 thg 10, 2026 21:48:09"
+        const vn = s.match(/(\d{1,2})\s*thg\s*(\d{1,2}),?\s*(\d{4})/i);
+        if (vn) {
+          const day = parseInt(vn[1], 10);
+          const month = parseInt(vn[2], 10) - 1;
+          const year = parseInt(vn[3], 10);
+          const tm = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+          const hh = tm ? parseInt(tm[1], 10) : 6;
+          const mm = tm ? parseInt(tm[2], 10) : 0;
+          const ss = tm && tm[3] ? parseInt(tm[3], 10) : 0;
+          const d = new Date(year, month, day, hh, mm, ss);
+          if (!Number.isNaN(d.getTime())) return d;
+        }
+        // Standard English / ISO format
+        const d2 = new Date(s);
+        return Number.isNaN(d2.getTime()) ? null : d2;
+      }
+
       function parseLocaleNumber(val) {
         if (val === null || val === undefined) return 0;
         let s = String(val).trim();
@@ -2100,7 +2122,14 @@
                 flashStatus("Parse err", 5000);
                 return;
               }
-              const entries = Object.values(zip.files).filter((ent) => !ent.dir);
+              const entries = Object.values(zip.files).filter((ent) => {
+                if (ent.dir) return false;
+                const norm = ent.name.replace(/\\/g, "/");
+                if (norm.startsWith("__MACOSX/") || norm.includes("/__MACOSX/")) return false;
+                const base = norm.split("/").pop() || "";
+                if (base.startsWith("._")) return false;
+                return true;
+              });
               console.log("[LVUP] ZIP entries (" + entries.length + "):", entries.map((e) => e.name));
               const totalEnt = entries.length;
               for (let idx = 0; idx < totalEnt; idx++) {
@@ -2175,25 +2204,25 @@
             for (let i = 0; i < res.data.length; i++) {
               const row = res.data[i];
               if (!row || typeof row !== "object") continue;
-              const dateStr = getRowVal(row, ["Activity Date", "Date"]);
-              const dt = new Date(dateStr);
-              if (Number.isNaN(dt.getTime())) continue;
-              const rawType = String(getRowVal(row, ["Activity Type", "Type"]) || "Run").toLowerCase();
-              const sport = rawType.includes("ride") || rawType.includes("cycl")
+              const dateStr = getRowVal(row, ["Ngày hoạt động", "Activity Date", "Date"]);
+              const dt = parseStravaDate(dateStr);
+              if (!dt) continue;
+              const rawType = String(getRowVal(row, ["Loại hoạt động", "Activity Type", "Type"]) || "Run").toLowerCase();
+              const sport = rawType.includes("ride") || rawType.includes("cycl") || rawType.includes("đạp xe")
                 ? "RIDE"
-                : rawType.includes("run") || rawType.includes("walk") || rawType.includes("hike")
+                : rawType.includes("run") || rawType.includes("walk") || rawType.includes("hike") || rawType.includes("chạy") || rawType.includes("đi bộ") || rawType.includes("leo núi")
                   ? "RUN"
                   : "OTHER";
-              let dist = parseLocaleNumber(getRowVal(row, ["Distance"]));
+              let dist = parseLocaleNumber(getRowVal(row, ["Quãng đường", "Distance", "Quãng đường_1", "Distance_1"]));
               if (dist > 300) dist = dist / 1000;
-              const timeSec = parseLocaleNumber(getRowVal(row, ["Moving Time", "Elapsed Time"]));
-              const elevM = parseLocaleNumber(getRowVal(row, ["Elevation Gain"]));
-              const avgHr = parseLocaleNumber(getRowVal(row, ["Average Heart Rate"])) || 152;
-              const fileCol = String(getRowVal(row, ["Filename"]) || "").trim();
+              const timeSec = parseLocaleNumber(getRowVal(row, ["Thời gian di chuyển", "Moving Time", "Thời gian thực tế", "Elapsed Time"]));
+              const elevM = parseLocaleNumber(getRowVal(row, ["Độ cao tăng", "Elevation Gain"]));
+              const avgHr = parseLocaleNumber(getRowVal(row, ["Nhịp tim trung bình", "Average Heart Rate", "Nhịp tim tối đa"])) || 152;
+              const fileCol = String(getRowVal(row, ["Tên tệp", "Filename"]) || "").trim();
               const baseKey = fileCol.split("/").pop().replace(/\.(gpx|tcx|fit)(\.gz)?$/i, "");
               const matched = fileCol ? (routeMap.get(fileCol) || routeMap.get(baseKey)) : null;
               parsedActs.push({
-                id: String(getRowVal(row, ["Activity ID"]) || `row-${i}`),
+                id: String(getRowVal(row, ["ID hoạt động", "Activity ID"]) || `row-${i}`),
                 date: dt,
                 year: dt.getFullYear(),
                 month: dt.getMonth(),
