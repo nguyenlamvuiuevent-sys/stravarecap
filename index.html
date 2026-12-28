@@ -2012,6 +2012,7 @@
         const files = Array.from(fileList || []);
         if (!files.length) return;
         document.getElementById("statusText").textContent = "Parsing...";
+        try {
         const routeMap = new Map();
         let csvText = null;
 
@@ -2118,6 +2119,10 @@
           applyFilters();
           if (state.weatherOn) fetchWeatherForPeak();
         } else {
+          document.getElementById("statusText").textContent = state.isDemo ? "Demo" : "Ready";
+        }
+        } catch (err) {
+          console.error("File parse error:", err);
           document.getElementById("statusText").textContent = state.isDemo ? "Demo" : "Ready";
         }
       }
@@ -2901,18 +2906,22 @@
       function loop(now) {
         const dt = Math.min(0.05, (now - lastRaf) / 1000);
         lastRaf = now;
-        if (state.playing && !state.exporting) {
-          state.currentTime += dt;
-          if (state.currentTime > state.duration) state.currentTime = 0;
-          document.getElementById("timelineScrubber").value = Math.round((state.currentTime / state.duration) * 1000);
-          document.getElementById("timecodeText").textContent = `${state.currentTime.toFixed(1)}s`;
-          if (state.bgType === "video" && state.bgEl && state.bgEl.readyState >= 2) {
-            const target = state.bgStart + state.currentTime;
-            if (Math.abs(state.bgEl.currentTime - target) > 0.35) state.bgEl.currentTime = target;
+        try {
+          if (state.playing && !state.exporting) {
+            state.currentTime += dt;
+            if (state.currentTime > state.duration) state.currentTime = 0;
+            document.getElementById("timelineScrubber").value = Math.round((state.currentTime / state.duration) * 1000);
+            document.getElementById("timecodeText").textContent = `${state.currentTime.toFixed(1)}s`;
+            if (state.bgType === "video" && state.bgEl && state.bgEl.readyState >= 2) {
+              const target = state.bgStart + state.currentTime;
+              if (Math.abs(state.bgEl.currentTime - target) > 0.35) state.bgEl.currentTime = target;
+            }
+            renderCanvasFrame(state.currentTime, false);
+          } else if (!state.exporting) {
+            renderCanvasFrame(state.currentTime, false);
           }
-          renderCanvasFrame(state.currentTime, false);
-        } else if (!state.exporting) {
-          renderCanvasFrame(state.currentTime, false);
+        } catch (err) {
+          console.error("Render frame error:", err);
         }
         requestAnimationFrame(loop);
       }
