@@ -1403,7 +1403,7 @@
   </style>
 </head>
 <body>
-  <input type="file" id="fileInput" multiple accept=".zip,.csv,.gpx,.tcx,.fit,.gz" hidden />
+  <input type="file" id="fileInput" multiple accept=".zip,.csv,.gpx,.tcx,.fit,.gz,application/zip,application/x-zip-compressed,text/csv" hidden />
   <input type="file" id="bgMediaInput" accept="video/*,image/*" hidden />
 
   <div class="app-shell">
@@ -2008,122 +2008,199 @@
         return normalizePoints(pts);
       }
 
+      function parseLocaleNumber(val) {
+        if (val === null || val === undefined) return 0;
+        let s = String(val).trim();
+        if (!s) return 0;
+        // Handle comma decimals (e.g. "5,24") vs thousands separators (e.g. "1,234.5")
+        if (s.includes(",") && !s.includes(".")) {
+          const parts = s.split(",");
+          s = parts.length === 2 && parts[1].length <= 2 ? `${parts[0]}.${parts[1]}` : s.replace(/,/g, "");
+        } else {
+          s = s.replace(/,/g, "");
+        }
+        const n = parseFloat(s);
+        return Number.isNaN(n) ? 0 : n;
+      }
+
+      function getRowVal(row, candidates) {
+        for (const key of candidates) {
+          if (row[key] !== undefined && row[key] !== "") return row[key];
+        }
+        const lowerMap = Object.keys(row).reduce((acc, k) => { acc[k.trim().toLowerCase()] = row[k]; return acc; }, {});
+        for (const key of candidates) {
+          const v = lowerMap[key.toLowerCase()];
+          if (v !== undefined && v !== "") return v;
+        }
+        return "";
+      }
+
+      let statusResetTimer = null;
+      function flashStatus(msg, ms = 3000) {
+        const el = document.getElementById("statusText");
+        el.textContent = msg;
+        if (statusResetTimer) clearTimeout(statusResetTimer);
+        statusResetTimer = setTimeout(() => {
+          el.textContent = state.isDemo ? "Demo" : "Ready";
+        }, ms);
+      }
+
       async function handleFiles(fileList) {
         const files = Array.from(fileList || []);
         if (!files.length) return;
-        document.getElementById("statusText").textContent = "Parsing...";
-        try {
-        const routeMap = new Map();
-        let csvText = null;
+        const statusEl = document.getElementById("statusText");
+        if (statusResetTimer) clearTimeout(statusResetTimer);
+        statusEl.textContent = "Parsing...";
 
-        for (const f of files) {
-          const lower = f.name.toLowerCase();
-          if (lower.endsWith(".zip") && window.JSZip) {
-            const zip = await JSZip.loadAsync(f);
-            const entries = Object.values(zip.files);
-            for (const ent of entries) {
-              if (ent.dir) continue;
-              const nm = ent.name.toLowerCase();
-              if (nm.endsWith("activities.csv")) {
-                csvText = await ent.async("string");
-              } else if (nm.endsWith(".gpx") || nm.endsWith(".tcx") || nm.endsWith(".gpx.gz") || nm.endsWith(".tcx.gz")) {
-                const u8 = await ent.async("uint8array");
-                const txt = await maybeGunzip(u8, ent.name);
-                const parsed = parseRouteXml(txt);
-                if (parsed.points.length > 2) {
-                  const base = ent.name.split("/").pop().replace(/\.(gpx|tcx)(\.gz)?$/i, "");
-                  routeMap.set(base, parsed);
-                  routeMap.set(ent.name, parsed);
+        try {
+          const routeMap = new Map();
+          let csvText = null;
+
+          for (const f of files) {
+            const lower = f.name.toLowerCase();
+            if (lower.endsWith(".zip")) {
+              if (typeof window.JSZip === "undefined") {
+                flashStatus("No JSZip", 3000);
+                return;
+              }
+              let zip;
+              try {
+                zip = await window.JSZip.loadAsync(f);
+              } catch (zErr) {
+                console.warn("ZIP load error:", zErr);
+                continue;
+              }
+              const entries = Object.values(zip.files).filter((ent) => !ent.dir);
+              const totalEnt = entries.length;
+              for (let idx = 0; idx < totalEnt; idx++) {
+                const ent = entries[idx];
+                const nm = ent.name.replace(/\\/g, "/").toLowerCase();
+                if (idx % 12 === 0 || idx === totalEnt - 1) {
+                  statusEl.textContent = `ZIP ${idx + 1}/${totalEnt}`;
+                  await new Promise((r) => setTimeout(r, 0));
+                }
+                if (nm === "activities.csv" || nm.endsWith("/activities.csv")) {
+                  try {
+                    csvText = await ent.async("string");
+                  } catch (cErr) {
+                    console.warn("CSV read error:", cErr);
+                  }
+                } else if (nm.endsWith(".gpx") || nm.endsWith(".tcx") || nm.endsWith(".gpx.gz") || nm.endsWith(".tcx.gz")) {
+                  try {
+                    const u8 = await ent.async("uint8array");
+                    const txt = await maybeGunzip(u8, ent.name);
+                    const parsed = parseRouteXml(txt);
+                    if (parsed.points.length > 2) {
+                      const base = ent.name.split("/").pop().replace(/\.(gpx|tcx)(\.gz)?$/i, "");
+                      routeMap.set(base, parsed);
+                      routeMap.set(ent.name, parsed);
+                    }
+                  } catch (rErr) {
+                    // Skip corrupt or unsupported individual route file without aborting ZIP
+                    console.warn("Skipped route:", ent.name, rErr);
+                  }
                 }
               }
-            }
-          } else if (lower.endsWith(".csv")) {
-            csvText = await f.text();
-          } else if (lower.endsWith(".gpx") || lower.endsWith(".tcx") || lower.endsWith(".gz")) {
-            const u8 = new Uint8Array(await f.arrayBuffer());
-            const txt = await maybeGunzip(u8, f.name);
-            const parsed = parseRouteXml(txt);
-            if (parsed.points.length > 2) {
-              const base = f.name.replace(/\.(gpx|tcx)(\.gz)?$/i, "");
-              routeMap.set(base, parsed);
+            } else if (lower.endsWith(".csv")) {
+              try { csvText = await f.text(); } catch (_) {}
+            } else if (lower.endsWith(".gpx") || lower.endsWith(".tcx") || lower.endsWith(".gz")) {
+              try {
+                const u8 = new Uint8Array(await f.arrayBuffer());
+                const txt = await maybeGunzip(u8, f.name);
+                const parsed = parseRouteXml(txt);
+                if (parsed.points.length > 2) {
+                  const base = f.name.replace(/\.(gpx|tcx)(\.gz)?$/i, "");
+                  routeMap.set(base, parsed);
+                }
+              } catch (rErr) {
+                console.warn("Skipped route file:", f.name, rErr);
+              }
             }
           }
-        }
 
-        const parsedActs = [];
-        if (csvText && window.Papa) {
-          const res = Papa.parse(csvText, { header: true, skipEmptyLines: true });
-          for (let i = 0; i < res.data.length; i++) {
-            const row = res.data[i];
-            const dateStr = row["Activity Date"] || row["Date"] || "";
-            const dt = new Date(dateStr);
-            if (Number.isNaN(dt.getTime())) continue;
-            const rawType = (row["Activity Type"] || row["Type"] || "Run").toLowerCase();
-            const sport = rawType.includes("ride") || rawType.includes("cycl") ? "RIDE" : rawType.includes("run") || rawType.includes("walk") || rawType.includes("hike") ? "RUN" : "OTHER";
-            let dist = parseFloat((row["Distance"] || "0").toString().replace(/,/g, ""));
-            if (Number.isNaN(dist)) dist = 0;
-            if (dist > 300) dist = dist / 1000;
-            const timeSec = parseFloat(row["Moving Time"] || row["Elapsed Time"] || "0") || 0;
-            const elevM = parseFloat(row["Elevation Gain"] || "0") || 0;
-            const avgHr = parseFloat(row["Average Heart Rate"] || "0") || 152;
-            const fileCol = (row["Filename"] || "").trim();
-            const baseKey = fileCol.split("/").pop().replace(/\.(gpx|tcx|fit)(\.gz)?$/i, "");
-            const matched = routeMap.get(fileCol) || routeMap.get(baseKey);
-            parsedActs.push({
-              id: row["Activity ID"] || `row-${i}`,
-              date: dt,
-              year: dt.getFullYear(),
-              month: dt.getMonth(),
-              day: dt.getDate(),
-              sport,
-              distKm: +dist.toFixed(2),
-              timeSec,
-              elevM,
-              avgHr,
-              lat: matched?.lat || 10.7769,
-              lon: matched?.lon || 106.7009,
-              points: matched?.points?.length ? matched.points : synthRouteFromSeed(i + dist * 13),
+          const parsedActs = [];
+          if (csvText && window.Papa) {
+            const cleanCsv = csvText.replace(/^\uFEFF/, "");
+            const res = window.Papa.parse(cleanCsv, { header: true, skipEmptyLines: true });
+            for (let i = 0; i < res.data.length; i++) {
+              const row = res.data[i];
+              if (!row || typeof row !== "object") continue;
+              const dateStr = getRowVal(row, ["Activity Date", "Date"]);
+              const dt = new Date(dateStr);
+              if (Number.isNaN(dt.getTime())) continue;
+              const rawType = String(getRowVal(row, ["Activity Type", "Type"]) || "Run").toLowerCase();
+              const sport = rawType.includes("ride") || rawType.includes("cycl")
+                ? "RIDE"
+                : rawType.includes("run") || rawType.includes("walk") || rawType.includes("hike")
+                  ? "RUN"
+                  : "OTHER";
+              let dist = parseLocaleNumber(getRowVal(row, ["Distance"]));
+              if (dist > 300) dist = dist / 1000;
+              const timeSec = parseLocaleNumber(getRowVal(row, ["Moving Time", "Elapsed Time"]));
+              const elevM = parseLocaleNumber(getRowVal(row, ["Elevation Gain"]));
+              const avgHr = parseLocaleNumber(getRowVal(row, ["Average Heart Rate"])) || 152;
+              const fileCol = String(getRowVal(row, ["Filename"]) || "").trim();
+              const baseKey = fileCol.split("/").pop().replace(/\.(gpx|tcx|fit)(\.gz)?$/i, "");
+              const matched = fileCol ? (routeMap.get(fileCol) || routeMap.get(baseKey)) : null;
+              parsedActs.push({
+                id: String(getRowVal(row, ["Activity ID"]) || `row-${i}`),
+                date: dt,
+                year: dt.getFullYear(),
+                month: dt.getMonth(),
+                day: dt.getDate(),
+                sport,
+                distKm: +dist.toFixed(2),
+                timeSec,
+                elevM,
+                avgHr,
+                lat: matched?.lat || 10.7769,
+                lon: matched?.lon || 106.7009,
+                points: matched?.points?.length ? matched.points : synthRouteFromSeed(i + dist * 13),
+              });
+            }
+          } else if (routeMap.size > 0) {
+            let idx = 0;
+            const seen = new Set();
+            routeMap.forEach((val, key) => {
+              if (seen.has(val)) return;
+              seen.add(val);
+              parsedActs.push({
+                id: key,
+                date: new Date(2026, idx % 12, (idx % 25) + 1),
+                year: 2026,
+                month: idx % 12,
+                day: (idx % 25) + 1,
+                sport: "RUN",
+                distKm: +(5 + (idx % 12) * 1.1).toFixed(2),
+                timeSec: 2100 + idx * 120,
+                elevM: 45 + idx * 8,
+                avgHr: 154,
+                lat: val.lat || 10.7769,
+                lon: val.lon || 106.7009,
+                points: val.points,
+              });
+              idx++;
             });
           }
-        } else if (routeMap.size > 0) {
-          let idx = 0;
-          routeMap.forEach((val, key) => {
-            parsedActs.push({
-              id: key,
-              date: new Date(2026, idx % 12, (idx % 25) + 1),
-              year: 2026,
-              month: idx % 12,
-              day: (idx % 25) + 1,
-              sport: "RUN",
-              distKm: +(5 + (idx % 12) * 1.1).toFixed(2),
-              timeSec: 2100 + idx * 120,
-              elevM: 45 + idx * 8,
-              avgHr: 154,
-              lat: val.lat || 10.7769,
-              lon: val.lon || 106.7009,
-              points: val.points,
-            });
-            idx++;
-          });
-        }
 
-        if (parsedActs.length > 0) {
-          parsedActs.sort((a, b) => a.date - b.date);
-          state.rawActivities = parsedActs;
-          state.isDemo = false;
-          const years = [...new Set(parsedActs.map((a) => a.year))].sort((a, b) => b - a);
-          const sel = document.getElementById("selYear");
-          sel.innerHTML = years.map((y) => `<option value="${y}">${y}</option>`).join("") + `<option value="ALL">All</option>`;
-          state.yearFilter = years.includes(2026) ? "2026" : String(years[0]);
-          sel.value = state.yearFilter;
-          applyFilters();
-          if (state.weatherOn) fetchWeatherForPeak();
-        } else {
-          document.getElementById("statusText").textContent = state.isDemo ? "Demo" : "Ready";
-        }
+          if (parsedActs.length > 0) {
+            parsedActs.sort((a, b) => a.date - b.date);
+            state.rawActivities = parsedActs;
+            state.isDemo = false;
+            const years = [...new Set(parsedActs.map((a) => a.year))].sort((a, b) => b - a);
+            const sel = document.getElementById("selYear");
+            sel.innerHTML = years.map((y) => `<option value="${y}">${y}</option>`).join("") + `<option value="ALL">All</option>`;
+            state.yearFilter = years.includes(2026) ? "2026" : String(years[0]);
+            sel.value = state.yearFilter;
+            applyFilters();
+            statusEl.textContent = "Ready";
+            if (state.weatherOn) fetchWeatherForPeak();
+          } else {
+            flashStatus("No CSV/GPX", 3000);
+          }
         } catch (err) {
           console.error("File parse error:", err);
-          document.getElementById("statusText").textContent = state.isDemo ? "Demo" : "Ready";
+          flashStatus("No CSV/GPX", 3000);
         }
       }
 
@@ -3067,9 +3144,21 @@
       fileInput.addEventListener("change", (e) => { handleFiles(e.target.files); fileInput.value = ""; });
 
       const dz = document.getElementById("dropzone");
-      ["dragenter", "dragover"].forEach((ev) => window.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("dragover"); }));
-      ["dragleave", "drop"].forEach((ev) => window.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("dragover"); }));
-      window.addEventListener("drop", (e) => { if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files); });
+      const isFileDrag = (e) => Array.from(e.dataTransfer?.types || []).includes("Files");
+      ["dragenter", "dragover"].forEach((ev) => window.addEventListener(ev, (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        dz.classList.add("dragover");
+      }));
+      window.addEventListener("dragleave", (e) => {
+        if (e.relatedTarget === null) dz.classList.remove("dragover");
+      });
+      window.addEventListener("drop", (e) => {
+        dz.classList.remove("dragover");
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
+      });
 
       document.getElementById("demoDataBtn").addEventListener("click", () => {
         state.rawActivities = generateDemoActivities();
