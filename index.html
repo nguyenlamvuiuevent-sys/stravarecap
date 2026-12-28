@@ -376,6 +376,7 @@
       flex-direction: column;
       gap: 16px;
       min-width: 0;
+      overflow-x: clip;
     }
 
     /* Cobalt Hero Banner (#1C46F5) */
@@ -569,9 +570,14 @@
     /* Top Analytics Matrix Card */
     .analytics-card {
       display: grid;
-      grid-template-columns: 168px minmax(0, 1fr) 232px;
-      gap: 18px;
+      grid-template-columns: 140px minmax(0, 1fr) minmax(180px, 220px);
+      gap: 14px;
       align-items: center;
+      overflow: hidden;
+    }
+    .analytics-card > * {
+      min-width: 0;
+      overflow: hidden;
     }
     .kpi-big-block {
       display: flex;
@@ -675,11 +681,15 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
+      overflow: hidden;
     }
     .srow {
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
+      overflow: hidden;
     }
     .srow-top {
       display: flex;
@@ -976,6 +986,8 @@
       position: sticky;
       top: 0;
       height: 100dvh;
+      min-width: 0;
+      overflow-x: clip;
       overflow-y: auto;
       overscroll-behavior-y: contain;
     }
@@ -1271,6 +1283,20 @@
     /* Mobile Bottom Nav */
     .mobile-nav {
       display: none;
+    }
+
+    /* Laptop / Medium Screens (<= 1280px) */
+    @media (max-width: 1280px) {
+      .analytics-card {
+        grid-template-columns: 148px minmax(0, 1fr);
+        gap: 14px;
+      }
+      .analytics-card .stat-rows {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+      }
     }
 
     /* Tablet */
