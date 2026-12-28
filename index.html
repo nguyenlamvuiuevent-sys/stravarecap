@@ -2036,7 +2036,7 @@
       }
 
       let statusResetTimer = null;
-      function flashStatus(msg, ms = 3000) {
+      function flashStatus(msg, ms = 5000) {
         const el = document.getElementById("statusText");
         el.textContent = msg;
         if (statusResetTimer) clearTimeout(statusResetTimer);
@@ -2048,6 +2048,7 @@
       async function handleFiles(fileList) {
         const files = Array.from(fileList || []);
         if (!files.length) return;
+        console.log("[LVUP] Files received:", files.map((f) => ({ name: f.name, size: f.size, type: f.type })));
         const statusEl = document.getElementById("statusText");
         if (statusResetTimer) clearTimeout(statusResetTimer);
         statusEl.textContent = "Parsing...";
@@ -2055,22 +2056,26 @@
         try {
           const routeMap = new Map();
           let csvText = null;
+          let csvEntryName = null;
 
           for (const f of files) {
             const lower = f.name.toLowerCase();
             if (lower.endsWith(".zip")) {
               if (typeof window.JSZip === "undefined") {
-                flashStatus("No JSZip", 3000);
+                console.error("[LVUP] window.JSZip is undefined");
+                flashStatus("No JSZip", 5000);
                 return;
               }
               let zip;
               try {
                 zip = await window.JSZip.loadAsync(f);
               } catch (zErr) {
-                console.warn("ZIP load error:", zErr);
-                continue;
+                console.error("[LVUP] ZIP load error:", f.name, zErr);
+                flashStatus("Parse err", 5000);
+                return;
               }
               const entries = Object.values(zip.files).filter((ent) => !ent.dir);
+              console.log("[LVUP] ZIP entries (" + entries.length + "):", entries.map((e) => e.name));
               const totalEnt = entries.length;
               for (let idx = 0; idx < totalEnt; idx++) {
                 const ent = entries[idx];
@@ -2082,8 +2087,9 @@
                 if (nm === "activities.csv" || nm.endsWith("/activities.csv")) {
                   try {
                     csvText = await ent.async("string");
+                    csvEntryName = ent.name;
                   } catch (cErr) {
-                    console.warn("CSV read error:", cErr);
+                    console.error("[LVUP] CSV read error:", ent.name, cErr);
                   }
                 } else if (nm.endsWith(".gpx") || nm.endsWith(".tcx") || nm.endsWith(".gpx.gz") || nm.endsWith(".tcx.gz")) {
                   try {
@@ -2096,13 +2102,17 @@
                       routeMap.set(ent.name, parsed);
                     }
                   } catch (rErr) {
-                    // Skip corrupt or unsupported individual route file without aborting ZIP
-                    console.warn("Skipped route:", ent.name, rErr);
+                    console.error("[LVUP] Route parse error:", ent.name, rErr);
                   }
                 }
               }
             } else if (lower.endsWith(".csv")) {
-              try { csvText = await f.text(); } catch (_) {}
+              try {
+                csvText = await f.text();
+                csvEntryName = f.name;
+              } catch (cErr) {
+                console.error("[LVUP] CSV file read error:", f.name, cErr);
+              }
             } else if (lower.endsWith(".gpx") || lower.endsWith(".tcx") || lower.endsWith(".gz")) {
               try {
                 const u8 = new Uint8Array(await f.arrayBuffer());
@@ -2113,15 +2123,29 @@
                   routeMap.set(base, parsed);
                 }
               } catch (rErr) {
-                console.warn("Skipped route file:", f.name, rErr);
+                console.error("[LVUP] Standalone route parse error:", f.name, rErr);
               }
             }
+          }
+
+          console.log("[LVUP] CSV found:", Boolean(csvText), csvEntryName, "| routeMap.size:", routeMap.size);
+
+          if (!csvText && routeMap.size === 0) {
+            console.warn("[LVUP] No activities.csv and no GPX/TCX routes found");
+            flashStatus("No CSV", 5000);
+            return;
           }
 
           const parsedActs = [];
           if (csvText && window.Papa) {
             const cleanCsv = csvText.replace(/^\uFEFF/, "");
-            const res = window.Papa.parse(cleanCsv, { header: true, skipEmptyLines: true });
+            const res = window.Papa.parse(cleanCsv, {
+              header: true,
+              skipEmptyLines: true,
+              delimiter: "",
+              transformHeader: (h) => h.trim(),
+            });
+            console.log("[LVUP] CSV headers:", res.meta?.fields || [], "| total rows:", res.data?.length || 0, "| errors:", res.errors?.slice(0, 3));
             for (let i = 0; i < res.data.length; i++) {
               const row = res.data[i];
               if (!row || typeof row !== "object") continue;
@@ -2158,6 +2182,11 @@
                 points: matched?.points?.length ? matched.points : synthRouteFromSeed(i + dist * 13),
               });
             }
+            console.log("[LVUP] Valid dated activities parsed from CSV:", parsedActs.length);
+            if (parsedActs.length === 0) {
+              flashStatus("0 rows", 5000);
+              return;
+            }
           } else if (routeMap.size > 0) {
             let idx = 0;
             const seen = new Set();
@@ -2181,6 +2210,7 @@
               });
               idx++;
             });
+            console.log("[LVUP] Activities built from standalone routes:", parsedActs.length);
           }
 
           if (parsedActs.length > 0) {
@@ -2194,13 +2224,14 @@
             sel.value = state.yearFilter;
             applyFilters();
             statusEl.textContent = "Ready";
+            console.log("[LVUP] Import complete. Years:", years, "| Active year:", state.yearFilter);
             if (state.weatherOn) fetchWeatherForPeak();
           } else {
-            flashStatus("No CSV/GPX", 3000);
+            flashStatus("0 rows", 5000);
           }
         } catch (err) {
-          console.error("File parse error:", err);
-          flashStatus("No CSV/GPX", 3000);
+          console.error("[LVUP] Unhandled file parse error:", err);
+          flashStatus("Parse err", 5000);
         }
       }
 
