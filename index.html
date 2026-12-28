@@ -24,31 +24,24 @@
   <style>
     :root {
       --bg-dark: #131313;
-      --bg-dark-card: #1E1E1E;
-      --border-dark: #2A2A2A;
+      --bg-dark-card: #1F1F22;
+      --border-dark: #2C2C30;
       --cobalt: #1C46F5;
-      --cobalt-deep: #1537C9;
       --lime: #D2FF52;
-      --lime-dim: rgba(210, 255, 82, 0.16);
       --bg-app: #F7F7F7;
       --bg-card: #FFFFFF;
       --border: #EAEAEA;
       --text: #131313;
       --muted: #6E6E73;
       --subtle: #9A9AA0;
-      --radius: 20px;
-      --radius-sm: 12px;
+      --radius: 18px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --font-head: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif;
       --font-ui: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'IBM Plex Mono', monospace;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html {
       -webkit-tap-highlight-color: transparent;
@@ -68,18 +61,32 @@
       overscroll-behavior-y: contain;
       background: var(--bg-app);
       color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+    body.dragover::after {
+      content: "Drop Strava .zip / .csv / .gpx";
+      position: fixed;
+      inset: 14px;
+      border: 3px dashed var(--lime);
+      border-radius: 22px;
+      background: rgba(19, 19, 19, 0.78);
+      color: var(--lime);
+      font-family: var(--font-head);
+      font-size: 24px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      z-index: 200;
+      pointer-events: none;
     }
 
-    .mono {
+    .mono, .tabular {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
 
-    .tabular {
-      font-variant-numeric: tabular-nums;
-    }
-
-    button, [role="button"], select, .pill-btn, .nav-btn, .tpl-card, .hm-cell {
+    button, [role="button"], select, .tpl-card, .pill-switch, .chip-btn {
       touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
@@ -88,87 +95,48 @@
       cursor: pointer;
     }
 
-    button:active, .pill-btn:active, .nav-btn:active, .tpl-card:active {
+    button:active, .tpl-card:active, .pill-switch:active, .chip-btn:active {
       transform: scale(0.96);
     }
 
-    /* In-App Browser Banner */
-    .inapp-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--bg-dark);
-      color: #FFFFFF;
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .inapp-banner.show { display: flex; }
-    .inapp-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .inapp-copy {
-      min-height: 36px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: none;
-      background: var(--lime);
-      color: var(--bg-dark);
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .inapp-close {
-      min-width: 36px;
-      min-height: 36px;
-      border-radius: 999px;
-      border: 1px solid var(--border-dark);
-      background: transparent;
-      color: #FFFFFF;
-      display: grid;
-      place-items: center;
-    }
-
-    /* 3-Column EduTrack Neo-Editorial Shell */
-    .app-shell {
-      display: grid;
-      grid-template-columns: 236px minmax(0, 1fr) 316px;
-      min-height: 100dvh;
-      width: 100%;
-      max-width: 1680px;
-      margin: 0 auto;
-    }
-
-    /* LEFT SIDEBAR (#131313) */
-    .sidebar {
-      background: var(--bg-dark);
-      color: #FFFFFF;
-      display: flex;
-      flex-direction: column;
-      padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(14px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
-      gap: 16px;
+    /* COMPACT TOP HEADER BAR (#131313, ~60px) */
+    .topbar {
       position: sticky;
       top: 0;
-      height: 100dvh;
-      overflow-y: auto;
-      overscroll-behavior-y: contain;
+      z-index: 40;
+      width: 100%;
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      border-bottom: 1px solid var(--border-dark);
+      padding: env(safe-area-inset-top, 0px) 16px 0;
     }
-    .sidebar.dragover {
-      outline: 2px dashed var(--lime);
-      outline-offset: -8px;
-    }
-
-    .brand {
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      min-height: 60px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 2px 2px;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      flex-wrap: wrap;
+    }
+    .tb-left, .tb-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-right: 4px;
     }
     .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
       background: var(--lime);
       color: var(--bg-dark);
       display: grid;
@@ -181,18 +149,10 @@
       font-weight: 800;
       letter-spacing: -0.03em;
       color: #FFFFFF;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .sb-controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .sb-select {
-      min-height: 40px;
+    .tb-select {
+      min-height: 36px;
       padding: 0 10px;
       border-radius: 999px;
       border: 1px solid var(--border-dark);
@@ -202,113 +162,79 @@
       font-size: 12px;
       font-weight: 700;
       outline: none;
-      width: 100%;
     }
-    .sb-seg {
-      display: grid;
+    .tb-seg {
+      display: inline-grid;
       grid-template-columns: 1fr 1fr;
       background: var(--bg-dark-card);
       border: 1px solid var(--border-dark);
       border-radius: 999px;
       padding: 3px;
-      min-height: 40px;
+      min-height: 36px;
     }
-    .sb-seg-btn {
+    .tb-seg-btn {
       border: none;
       border-radius: 999px;
       background: transparent;
       color: #9A9AA0;
+      padding: 0 10px;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
-      transition: background 0.2s var(--ease), color 0.2s var(--ease);
+      transition: background 0.16s var(--ease), color 0.16s var(--ease);
     }
-    .sb-seg-btn.active {
+    .tb-seg-btn.active {
       background: var(--lime);
       color: var(--bg-dark);
     }
 
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .nav-btn {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      width: 100%;
-      min-height: 44px;
-      padding: 0 14px;
+    .tb-pill {
+      min-height: 36px;
+      padding: 0 12px;
       border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: #A0A0A8;
-      font-size: 14px;
+      border: 1px solid var(--border-dark);
+      background: var(--bg-dark-card);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 11px;
       font-weight: 700;
-      transition: background 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease);
-    }
-    .nav-btn svg {
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
-    }
-    .nav-btn.active {
-      background: var(--lime);
-      color: var(--bg-dark);
-      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.16s var(--ease), color 0.16s var(--ease);
     }
     @media (hover: hover) {
-      .nav-btn:not(.active):hover {
-        background: var(--bg-dark-card);
-        color: #FFFFFF;
-      }
+      .tb-pill:hover { border-color: var(--lime); color: var(--lime); }
     }
-
-    .sb-status-card {
-      margin-top: auto;
-      background: var(--bg-dark-card);
+    .status-pill {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
       border: 1px solid var(--border-dark);
-      border-radius: 18px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .status-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      background: var(--bg-dark-card);
+      color: #D4D4D8;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #D4D4D8;
-    }
-    .status-dot-wrap {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 7px;
     }
     .status-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--lime);
-      box-shadow: 0 0 10px rgba(210, 255, 82, 0.7);
+      box-shadow: 0 0 8px rgba(210, 255, 82, 0.7);
     }
     .status-dot.demo {
       background: #60A5FA;
-      box-shadow: 0 0 10px rgba(96, 165, 250, 0.7);
+      box-shadow: 0 0 8px rgba(96, 165, 250, 0.7);
     }
-    .sb-btn-row {
-      display: grid;
-      grid-template-columns: 1fr 44px;
-      gap: 8px;
-    }
+
     .btn-lime {
-      min-height: 44px;
+      min-height: 38px;
       padding: 0 14px;
       border-radius: 999px;
       border: none;
@@ -320,430 +246,92 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      transition: transform 0.14s var(--ease), filter 0.18s var(--ease);
+      transition: transform 0.14s var(--ease), filter 0.16s var(--ease);
     }
-    @media (hover: hover) {
-      .btn-lime:hover { filter: brightness(0.95); }
-    }
+    @media (hover: hover) { .btn-lime:hover { filter: brightness(0.95); } }
+
     .btn-demo-ico {
-      min-width: 44px;
-      min-height: 44px;
+      min-width: 38px;
+      min-height: 38px;
       border-radius: 999px;
-      border: 1px solid #323238;
+      border: 1px solid var(--border-dark);
+      background: var(--bg-dark-card);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+    }
+    @media (hover: hover) { .btn-demo-ico:hover { border-color: var(--lime); color: var(--lime); } }
+
+    /* In-App Browser Banner */
+    .inapp-banner {
+      display: none;
+      max-width: 1180px;
+      width: calc(100% - 32px);
+      margin: 10px auto 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       background: var(--bg-dark);
       color: #FFFFFF;
-      display: grid;
-      place-items: center;
-      font-size: 11px;
-      font-weight: 800;
-      transition: transform 0.14s var(--ease), border-color 0.18s var(--ease);
-    }
-    @media (hover: hover) {
-      .btn-demo-ico:hover { border-color: var(--lime); color: var(--lime); }
-    }
-
-    .sb-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 4px 0;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: #6B6B72;
-    }
-    .sb-socials {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .sb-socials a {
-      color: #7A7A82;
-      display: grid;
-      place-items: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      transition: color 0.16s var(--ease);
-    }
-    @media (hover: hover) {
-      .sb-socials a:hover { color: var(--lime); }
-    }
-
-    /* CENTER WORKSPACE (#F7F7F7) */
-    .center-col {
-      padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-width: 0;
-      overflow-x: clip;
-    }
-
-    /* Cobalt Hero Banner (#1C46F5) */
-    .hero-banner {
-      position: relative;
-      background-color: var(--cobalt);
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-      background-size: 28px 28px;
-      border-radius: var(--radius);
-      padding: 20px 22px;
-      color: #FFFFFF;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .hero-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      position: relative;
-      z-index: 2;
-    }
-    .hero-badges {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .pill-lime {
-      display: inline-flex;
-      align-items: center;
-      height: 28px;
-      padding: 0 11px;
-      border-radius: 999px;
-      background: var(--lime);
-      color: var(--bg-dark);
-      font-family: var(--font-mono);
-      font-size: 11px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.04em;
     }
-    .pill-dark-hero {
-      display: inline-flex;
-      align-items: center;
-      height: 28px;
-      padding: 0 11px;
-      border-radius: 999px;
-      background: rgba(19, 19, 19, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #FFFFFF;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-    }
-
-    .hero-right-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding-right: 76px;
-    }
-    .hero-pill-btn {
-      min-height: 36px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.14);
-      color: #FFFFFF;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: background 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease);
-    }
-    .hero-pill-btn.active {
-      background: var(--lime);
-      color: var(--bg-dark);
-      border-color: var(--lime);
-    }
-
-    .hero-title {
-      font-family: var(--font-head);
-      font-size: clamp(28px, 3.3vw, 44px);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      position: relative;
-      z-index: 2;
-      padding-right: 76px;
-    }
-
-    .hero-bottom {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      position: relative;
-      z-index: 2;
-    }
-    .hero-upload-pill {
-      flex: 1;
-      min-width: 190px;
-      min-height: 44px;
-      padding: 0 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.15);
-      color: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: background 0.18s var(--ease), transform 0.12s var(--ease);
-    }
-    @media (hover: hover) {
-      .hero-upload-pill:hover { background: rgba(255, 255, 255, 0.24); }
-    }
-    .hero-sport-pills {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(19, 19, 19, 0.35);
-      padding: 4px;
-      border-radius: 999px;
-    }
-    .sport-pill {
-      min-height: 36px;
+    .inapp-banner.show { display: flex; }
+    .inapp-actions { display: flex; align-items: center; gap: 6px; }
+    .inapp-copy {
+      min-height: 34px;
       padding: 0 12px;
       border-radius: 999px;
       border: none;
+      background: var(--lime);
+      color: var(--bg-dark);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .inapp-close {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border-dark);
       background: transparent;
-      color: rgba(255, 255, 255, 0.8);
-      font-size: 12px;
-      font-weight: 700;
-      transition: background 0.18s var(--ease), color 0.18s var(--ease);
-    }
-    .sport-pill.active {
-      background: #FFFFFF;
-      color: var(--bg-dark);
-    }
-
-    /* Rotating Circular #D2FF52 Stamp */
-    .hero-stamp {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: var(--lime);
-      color: var(--bg-dark);
-      border: none;
+      color: #FFFFFF;
       display: grid;
       place-items: center;
-      z-index: 3;
-      box-shadow: 0 8px 20px rgba(19, 19, 19, 0.25);
     }
-    .stamp-ring {
-      position: absolute;
-      inset: 0;
+
+    /* MAIN 2-COLUMN STUDIO (fits 1280x800 cleanly) */
+    .studio-shell {
+      flex: 1;
       width: 100%;
-      height: 100%;
-      animation: spinStamp 14s linear infinite;
-    }
-    @keyframes spinStamp {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .stamp-ring { animation: none; }
-    }
-
-    /* White Cards */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-    }
-
-    /* Top Analytics Matrix Card */
-    .analytics-card {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 16px 10px;
       display: grid;
-      grid-template-columns: 140px minmax(0, 1fr) minmax(180px, 220px);
-      gap: 14px;
-      align-items: center;
-      overflow: hidden;
-    }
-    .analytics-card > * {
-      min-width: 0;
-      overflow: hidden;
-    }
-    .kpi-big-block {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .kpi-tag {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--muted);
-      letter-spacing: 0.04em;
-    }
-    .kpi-huge {
-      font-family: var(--font-head);
-      font-size: 38px;
-      font-weight: 800;
-      line-height: 0.98;
-      letter-spacing: -0.04em;
-      color: var(--text);
-    }
-    .kpi-sub-bar {
-      height: 8px;
-      width: 100%;
-      border-radius: 999px;
-      background: #EFEFEF;
-      overflow: hidden;
-    }
-    .kpi-sub-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: var(--cobalt);
-      transition: width 0.55s var(--ease);
-    }
-
-    /* 12-Month Heatmap Grid */
-    .heatmap-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
-    .hm-hdr {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-    .hm-grid {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 6px;
-    }
-    .hm-cell {
-      min-height: 44px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #F4F4F6;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 4px;
-      transition: transform 0.14s var(--ease), background 0.25s var(--ease), border-color 0.2s var(--ease);
-    }
-    .hm-cell .hm-m {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .hm-cell .hm-v {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .hm-cell.lvl-1 { background: #E9EEFF; border-color: #D7E1FF; }
-    .hm-cell.lvl-2 { background: #C7D6FF; border-color: #AFC4FF; }
-    .hm-cell.lvl-3 { background: var(--cobalt); border-color: var(--cobalt); }
-    .hm-cell.lvl-3 .hm-m, .hm-cell.lvl-3 .hm-v { color: #FFFFFF; }
-    .hm-cell.peak {
-      background: var(--lime);
-      border-color: #B9EA30;
-    }
-    .hm-cell.peak .hm-m, .hm-cell.peak .hm-v { color: var(--bg-dark); }
-    .hm-cell.selected {
-      outline: 2px solid var(--bg-dark);
-      outline-offset: 1px;
-    }
-
-    /* 4 Compact Stat Rows */
-    .stat-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-      overflow: hidden;
-    }
-    .srow {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-      overflow: hidden;
-    }
-    .srow-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .srow-lbl {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .srow-val {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .srow-track {
-      height: 6px;
-      border-radius: 999px;
-      background: #EFEFEF;
-      overflow: hidden;
-    }
-    .srow-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      transition: width 0.55s var(--ease);
-    }
-    .fill-lime { background: #A7DC1E; }
-    .fill-cobalt { background: var(--cobalt); }
-    .fill-dark { background: var(--bg-dark); }
-
-    /* Main Studio Row (Canvas + Templates) */
-    .studio-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 248px;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
       gap: 16px;
       align-items: start;
     }
 
-    .preview-card {
+    /* LEFT COLUMN: STICKY PREVIEW */
+    .preview-col {
+      position: sticky;
+      top: 74px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
       align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
-
     .canvas-stage {
       position: relative;
-      width: 100%;
-      max-width: 340px;
+      height: calc(100dvh - 150px);
+      max-height: 640px;
       aspect-ratio: 9 / 16;
+      width: auto;
+      max-width: 100%;
       border-radius: 18px;
       overflow: hidden;
       background: #111111;
@@ -752,7 +340,6 @@
     }
     .canvas-stage.ratio-34 {
       aspect-ratio: 3 / 4;
-      max-width: 400px;
     }
     #reelCanvas {
       width: 100%;
@@ -760,16 +347,16 @@
       display: block;
     }
 
-    /* Transport Bar */
     .transport-bar {
       width: 100%;
+      max-width: 460px;
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #F4F4F6;
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 5px 10px 5px 6px;
+      padding: 5px 12px 5px 6px;
     }
     .play-btn {
       min-height: 36px;
@@ -790,7 +377,7 @@
       min-height: 36px;
       border-radius: 50%;
       border: 1px solid var(--border);
-      background: #FFFFFF;
+      background: #F7F7F7;
       color: var(--text);
       display: grid;
       place-items: center;
@@ -811,16 +398,186 @@
       text-align: right;
     }
 
+    /* RIGHT COLUMN: STACKED WHITE CARDS */
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      min-width: 0;
+    }
+
+    /* 1. Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .kpi-chip {
+      background: #F7F7F9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .kpi-lbl {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 2. Templates Card */
+    .tpl-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .tpl-card {
+      padding: 8px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 58px;
+      text-align: left;
+      transition: border-color 0.16s var(--ease), background 0.16s var(--ease), transform 0.12s var(--ease);
+    }
+    .tpl-card.selected {
+      border-color: var(--bg-dark);
+      background: #F4F4F6;
+    }
+    .tpl-thumb {
+      width: 30px;
+      height: 42px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+      display: block;
+    }
+    .tpl-label {
+      font-family: var(--font-head);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .overlay-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .overlay-box.show { display: flex; }
+    .ov-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .ov-scrub-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .btn-outline {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--bg-dark);
+      background: #FFFFFF;
+      color: var(--bg-dark);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 3. Format & Mode Row */
+    .mode-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill-switch {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #F4F4F6;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+    }
+    .pill-switch.active {
+      background: var(--lime);
+      border-color: #BBE834;
+      color: var(--bg-dark);
+    }
+    .sport-seg {
+      display: inline-flex;
+      background: #F4F4F6;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      min-height: 38px;
+    }
+    .sport-pill {
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .sport-pill.active {
+      background: var(--bg-dark);
+      color: #FFFFFF;
+    }
+
     /* Free Mode Toolbar */
     .free-bar {
       display: none;
-      width: 100%;
       flex-direction: column;
-      gap: 10px;
-      background: #F4F4F6;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
     }
     .free-bar.show { display: flex; }
     .free-row {
@@ -830,11 +587,11 @@
       flex-wrap: wrap;
     }
     .chip-btn {
-      min-height: 36px;
-      padding: 0 11px;
+      min-height: 34px;
+      padding: 0 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: #FFFFFF;
+      background: #F7F7F7;
       color: var(--text);
       font-family: var(--font-mono);
       font-size: 11px;
@@ -846,8 +603,8 @@
       border-color: var(--bg-dark);
     }
     .free-select {
-      min-height: 36px;
-      padding: 0 10px;
+      min-height: 34px;
+      padding: 0 8px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #FFFFFF;
@@ -856,8 +613,8 @@
       color: var(--text);
     }
     .free-color {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       border: 2px solid var(--border);
       padding: 2px;
@@ -865,238 +622,59 @@
       cursor: pointer;
     }
 
-    /* Templates Stack */
-    .templates-col {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .section-hdr {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-    .section-title {
-      font-family: var(--font-head);
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .section-badge {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .tpl-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .tpl-card {
-      width: 100%;
-      min-height: 68px;
-      padding: 10px 12px;
-      border-radius: 16px;
-      border: 1.5px solid var(--border);
-      background: #FFFFFF;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-align: left;
-      transition: border-color 0.18s var(--ease), background 0.18s var(--ease), transform 0.12s var(--ease);
-    }
-    .tpl-card.selected {
-      border-color: var(--bg-dark);
-      background: #F4F4F6;
-    }
-    .tpl-thumb {
-      width: 40px;
-      height: 54px;
-      border-radius: 9px;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      flex-shrink: 0;
-      display: block;
-    }
-    .tpl-meta {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .tpl-label {
-      font-family: var(--font-head);
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .tpl-pill {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--border);
-    }
-    .tpl-card.selected .tpl-pill {
-      background: var(--lime);
-      box-shadow: 0 0 0 2px var(--bg-dark);
-    }
-
-    /* Overlay Custom Media Box */
-    .overlay-box {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-    .overlay-box.show { display: flex; }
-    .ov-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .btn-outline {
-      min-height: 40px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1.5px solid var(--bg-dark);
-      background: #FFFFFF;
-      color: var(--bg-dark);
-      font-size: 12px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-    }
-
-    /* RIGHT COLUMN (Sticky Controls) */
-    .right-col {
-      padding: calc(18px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) 24px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      position: sticky;
-      top: 0;
-      height: 100dvh;
-      min-width: 0;
-      overflow-x: clip;
-      overflow-y: auto;
-      overscroll-behavior-y: contain;
-    }
-
-    .export-card {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .exp-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .pill-black {
-      display: inline-flex;
-      align-items: center;
-      height: 28px;
-      padding: 0 12px;
-      border-radius: 999px;
-      background: var(--bg-dark);
-      color: #FFFFFF;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-    }
-    .exp-dur {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .switch-row {
+    /* 4. Text Inputs Card (2x2 Grid) */
+    .inputs-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
-    .pill-switch {
+    .field-input {
+      width: 100%;
       min-height: 40px;
       padding: 0 12px;
-      border-radius: 999px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      background: #F4F4F6;
+      background: #F9F9FB;
       color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
     }
-    .pill-switch.active {
-      background: var(--lime);
-      border-color: #BBE834;
-      color: var(--bg-dark);
+    .field-input:focus {
+      border-color: var(--cobalt);
+      background: #FFFFFF;
     }
 
-    .exp-prog {
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .exp-prog.show { display: flex; }
-    .exp-prog-meta {
+    /* 5. Export Card */
+    .export-card {
       display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
+      flex-direction: column;
+      gap: 8px;
     }
-    .exp-track {
-      height: 8px;
-      border-radius: 999px;
-      background: #EFEFEF;
-      overflow: hidden;
+    .exp-btns {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
     }
-    .exp-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: var(--cobalt);
-      transition: width 0.12s linear;
-    }
-
     .btn-black {
-      min-height: 48px;
+      min-height: 46px;
       width: 100%;
       border-radius: 999px;
       border: none;
       background: var(--bg-dark);
       color: #FFFFFF;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.14s var(--ease), background 0.18s var(--ease);
+      transition: transform 0.14s var(--ease), background 0.16s var(--ease);
     }
-    @media (hover: hover) {
-      .btn-black:hover { background: var(--cobalt); }
-    }
+    @media (hover: hover) { .btn-black:hover { background: var(--cobalt); } }
     .btn-ghost {
-      min-height: 44px;
+      min-height: 46px;
       width: 100%;
       border-radius: 999px;
       border: 1.5px solid var(--border);
@@ -1109,238 +687,63 @@
       justify-content: center;
       gap: 7px;
     }
-
-    .music-sync {
+    .exp-prog {
       display: none;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      font-size: 12px;
-      color: var(--muted);
+      flex-direction: column;
+      gap: 5px;
     }
-    .music-sync.show { display: block; }
-    .music-sync summary {
+    .exp-prog.show { display: flex; }
+    .exp-prog-meta {
+      display: flex;
+      justify-content: space-between;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
-      list-style: none;
+      color: var(--muted);
+    }
+    .exp-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #EFEFEF;
+      overflow: hidden;
+    }
+    .exp-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--cobalt);
+      transition: width 0.12s linear;
+    }
+
+    /* Minimal Footer */
+    .site-footer {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 6px 16px calc(12px + env(safe-area-inset-bottom, 0px));
       display: flex;
       align-items: center;
       justify-content: space-between;
-    }
-    .music-sync-body {
-      margin-top: 6px;
       font-family: var(--font-mono);
       font-size: 11px;
-      line-height: 1.5;
+      color: var(--subtle);
     }
-
-    /* Compact Inputs */
-    .inputs-card {
+    .footer-socials {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .field-input {
-      width: 100%;
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #F9F9FB;
-      color: var(--text);
-      font-family: var(--font-ui);
-      font-size: 16px;
-      font-weight: 600;
-      outline: none;
-      transition: border-color 0.16s var(--ease), background 0.16s var(--ease);
-    }
-    .field-input:focus {
-      border-color: var(--cobalt);
-      background: #FFFFFF;
-    }
-
-    /* Mini Calendar */
-    .cal-card {
-      display: flex;
-      flex-direction: column;
+      align-items: center;
       gap: 10px;
     }
-    .cal-hdr {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .cal-month {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-    .cal-nav {
-      display: flex;
-      gap: 4px;
-    }
-    .cal-btn {
-      min-width: 34px;
-      min-height: 34px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #FFFFFF;
-      color: var(--text);
-      display: grid;
-      place-items: center;
-    }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      text-align: center;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-    }
-    .cal-dow {
-      font-size: 10px;
-      color: var(--subtle);
-      padding-bottom: 4px;
-    }
-    .cal-day {
-      height: 30px;
-      border-radius: 9px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      color: var(--text);
-    }
-    .cal-day.empty { visibility: hidden; }
-    .cal-day.active-run {
-      background: #EEF2FF;
-      color: var(--cobalt);
-      font-weight: 700;
-    }
-    .cal-day.peak-day {
-      background: var(--bg-dark);
-      color: #FFFFFF;
-      font-weight: 700;
-    }
-    .cal-day.peak-day::after {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--lime);
-      position: absolute;
-      bottom: 2px;
-    }
-
-    /* Guide Modal Styles */
-    .guide-modal-card {
-      max-width: 520px;
-      padding: 22px;
-      gap: 14px;
-    }
-    .guide-title {
-      font-family: var(--font-head);
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      color: var(--text);
-    }
-    .guide-lead {
-      font-size: 13px;
-      line-height: 1.5;
+    .footer-socials a {
       color: var(--muted);
-    }
-    .guide-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .guide-step {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
-    .guide-num {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      background: var(--bg-dark);
-      color: var(--lime);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-    .guide-step-body {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13.5px;
-      line-height: 1.48;
-      color: var(--text);
-      min-width: 0;
-    }
-    .guide-cta-lime {
-      min-height: 44px;
-      padding: 0 18px;
-      border-radius: 999px;
-      background: var(--lime);
-      color: var(--bg-dark);
-      font-size: 13px;
-      font-weight: 800;
-      text-decoration: none;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: fit-content;
-    }
-    .guide-note {
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--muted);
-    }
-    .guide-callout {
-      border-left: 3px solid var(--cobalt);
-      background: #F4F7FF;
-      padding: 10px 12px;
-      border-radius: 0 12px 12px 0;
-      font-size: 12.5px;
-      line-height: 1.48;
-      color: var(--text);
-    }
-    .guide-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding-top: 4px;
-    }
-    .guide-link {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--cobalt);
-      text-align: center;
+      gap: 4px;
       text-decoration: none;
+      padding: 4px;
     }
-    .guide-disclaimer {
-      font-size: 11px;
-      line-height: 1.4;
-      color: var(--subtle);
-      text-align: center;
-      padding-top: 4px;
-      border-top: 1px solid var(--border);
-    }
+    @media (hover: hover) { .footer-socials a:hover { color: var(--cobalt); } }
 
-    /* Export Result Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1371,6 +774,29 @@
       align-items: center;
       justify-content: space-between;
     }
+    .pill-black {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--bg-dark);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .modal-close-btn {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+    }
     .modal-video {
       width: 100%;
       max-height: 52dvh;
@@ -1383,429 +809,221 @@
       gap: 8px;
     }
 
-    /* Mobile Bottom Nav */
-    .mobile-nav {
-      display: none;
+    /* Guide Modal */
+    .guide-modal-card { max-width: 520px; padding: 22px; gap: 14px; }
+    .guide-title { font-family: var(--font-head); font-size: 23px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+    .guide-lead { font-size: 13px; line-height: 1.5; color: var(--muted); }
+    .guide-steps { display: flex; flex-direction: column; gap: 12px; }
+    .guide-step { display: flex; gap: 12px; align-items: flex-start; }
+    .guide-num {
+      width: 28px; height: 28px; border-radius: 9px;
+      background: var(--bg-dark); color: var(--lime);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      display: grid; place-items: center; flex-shrink: 0; margin-top: 1px;
     }
-
-    /* Laptop / Medium Screens (<= 1280px) */
-    @media (max-width: 1280px) {
-      .analytics-card {
-        grid-template-columns: 148px minmax(0, 1fr);
-        gap: 14px;
-      }
-      .analytics-card .stat-rows {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px 16px;
-      }
+    .guide-step-body { display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; line-height: 1.48; min-width: 0; }
+    .guide-cta-lime {
+      min-height: 44px; padding: 0 18px; border-radius: 999px;
+      background: var(--lime); color: var(--bg-dark);
+      font-size: 13px; font-weight: 800; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: fit-content;
     }
-
-    /* Tablet */
-    @media (max-width: 1180px) {
-      .app-shell {
-        grid-template-columns: 210px minmax(0, 1fr);
-      }
-      .right-col {
-        grid-column: 2;
-        position: static;
-        height: auto;
-        padding: 0 18px 24px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        align-items: start;
-      }
-      .analytics-card {
-        grid-template-columns: 1fr;
-      }
+    .guide-note { font-size: 12px; line-height: 1.45; color: var(--muted); }
+    .guide-callout {
+      border-left: 3px solid var(--cobalt); background: #F4F7FF;
+      padding: 10px 12px; border-radius: 0 12px 12px 0;
+      font-size: 12.5px; line-height: 1.48;
     }
+    .guide-actions { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+    .guide-link { font-size: 12.5px; font-weight: 700; color: var(--cobalt); text-align: center; text-decoration: none; }
+    .guide-disclaimer { font-size: 11px; line-height: 1.4; color: var(--subtle); text-align: center; padding-top: 4px; border-top: 1px solid var(--border); }
 
     /* Mobile (<= 768px) */
     @media (max-width: 768px) {
-      .app-shell {
+      .topbar { padding: env(safe-area-inset-top, 0px) 12px 0; }
+      .studio-shell {
         grid-template-columns: minmax(0, 1fr);
-        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+        padding: 12px 12px 16px;
+        gap: 12px;
       }
-      .sidebar {
-        position: static;
+      .preview-col { position: static; }
+      .canvas-stage {
         height: auto;
-        padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
-        gap: 10px;
+        max-height: 70dvh;
+        width: min(100%, 340px);
       }
-      .nav-list { display: none; }
-      .sb-status-card { margin-top: 0; padding: 10px 12px; }
-      .center-col {
-        padding: 12px 12px 12px;
-        gap: 12px;
-      }
-      .hero-banner {
-        padding: 16px;
-      }
-      .hero-right-controls {
-        padding-right: 68px;
-      }
-      .hero-title {
-        font-size: 28px;
-        padding-right: 68px;
-      }
-      .hero-stamp {
-        width: 58px;
-        height: 58px;
-        top: 12px;
-        right: 12px;
-      }
-      .sb-select, .free-select {
-        font-size: 16px;
-      }
-      .card {
-        padding: 14px;
-        border-radius: 18px;
-      }
-      .analytics-card {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 14px;
-      }
-      .hm-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-      .studio-row {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .tpl-stack {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-      }
-      .tpl-card {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        padding: 10px 6px;
-        gap: 6px;
-      }
-      .tpl-meta {
-        width: 100%;
-        justify-content: center;
-      }
-      .right-col {
-        grid-column: 1;
-        display: flex;
-        flex-direction: column;
-        padding: 0 12px 18px;
-        gap: 12px;
-      }
-      .mobile-nav {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: var(--bg-dark);
-        border-top: 1px solid var(--border-dark);
-        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-        z-index: 60;
-        gap: 4px;
-      }
-      .mob-btn {
-        min-height: 46px;
-        border: none;
-        border-radius: 12px;
-        background: transparent;
-        color: #9A9AA0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        font-size: 10px;
-        font-weight: 700;
-      }
-      .mob-btn svg { width: 17px; height: 17px; }
-      .mob-btn.active {
-        background: var(--lime);
-        color: var(--bg-dark);
-        font-weight: 800;
-      }
+      .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .inputs-grid { grid-template-columns: 1fr; }
+      .field-input, .tb-select, .free-select { font-size: 16px; min-height: 44px; }
+      .pill-switch, .tb-pill, .btn-lime, .btn-demo-ico, .btn-outline, .sport-pill { min-height: 44px; }
+      .tpl-card { flex-direction: column; align-items: center; text-align: center; padding: 8px 6px; gap: 5px; }
     }
   </style>
 </head>
-<body>
+<body id="dropzone">
   <input type="file" id="fileInput" multiple accept=".zip,.csv,.gpx,.tcx,.fit,.gz,application/zip,application/x-zip-compressed,text/csv" hidden />
   <input type="file" id="bgMediaInput" accept="video/*,image/*" hidden />
 
-  <div class="app-shell">
-    <!-- LEFT DARK SIDEBAR (#131313) -->
-    <aside class="sidebar" id="dropzone">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
-            <rect x="5" y="8" width="22" height="16" rx="7" stroke="#131313" stroke-opacity="0.28" stroke-width="2.6"/>
-            <path d="M12 8H20C23.866 8 27 11.134 27 15V17C27 20.866 23.866 24 20 24H12C8.134 24 5 20.866 5 17V15.5" stroke="#131313" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="5" cy="15.5" r="2.4" fill="#131313"/>
-          </svg>
+  <!-- COMPACT TOP HEADER BAR (#131313) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="tb-left">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="20" height="20" fill="none">
+              <rect x="5" y="8" width="22" height="16" rx="7" stroke="#131313" stroke-opacity="0.28" stroke-width="2.6"/>
+              <path d="M12 8H20C23.866 8 27 11.134 27 15V17C27 20.866 23.866 24 20 24H12C8.134 24 5 20.866 5 17V15.5" stroke="#131313" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="5" cy="15.5" r="2.4" fill="#131313"/>
+            </svg>
+          </div>
+          <span class="brand-name">LVrunningrecap</span>
         </div>
-        <span class="brand-name">LVrunningrecap</span>
-      </div>
 
-      <div class="sb-controls">
-        <select id="selYear" class="sb-select" aria-label="Year">
+        <select id="selYear" class="tb-select" aria-label="Year">
           <option value="2026" selected>2026</option>
           <option value="ALL">All</option>
         </select>
-        <div class="sb-seg" role="group" aria-label="Units">
-          <button type="button" class="sb-seg-btn active" data-unit="km">km</button>
-          <button type="button" class="sb-seg-btn" data-unit="mi">mi</button>
+
+        <div class="tb-seg" role="group" aria-label="Units">
+          <button type="button" class="tb-seg-btn active" data-unit="km">km</button>
+          <button type="button" class="tb-seg-btn" data-unit="mi">mi</button>
         </div>
       </div>
 
-      <nav class="nav-list" aria-label="Navigation">
-        <button type="button" class="nav-btn active" data-nav="studio">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="2" width="12" height="20" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
-          <span>Studio</span>
+      <div class="tb-right">
+        <button type="button" class="tb-pill" id="guideBtn">? Guide</button>
+        <span class="status-pill">
+          <span class="status-dot demo" id="statusDot"></span>
+          <span id="statusText">DEMO</span>
+        </span>
+        <button type="button" class="btn-lime" id="uploadTriggerBtn">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Upload .zip</span>
         </button>
-        <button type="button" class="nav-btn" data-nav="templates">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-          <span>Templates</span>
+        <button type="button" class="btn-demo-ico" id="demoDataBtn" aria-label="Demo" title="Demo">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </button>
-        <button type="button" class="nav-btn" data-nav="free">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
-          <span>Free</span>
-        </button>
-        <button type="button" class="nav-btn" data-nav="stats">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          <span>Stats</span>
-        </button>
-        <button type="button" class="nav-btn" data-nav="export">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Export</span>
-        </button>
-      </nav>
+      </div>
+    </div>
+  </header>
 
-      <div class="sb-status-card">
-        <div class="status-row">
-          <span class="status-dot-wrap">
-            <span class="status-dot demo" id="statusDot"></span>
-            <span id="statusText">Demo</span>
-          </span>
-          <span id="statusCount">0</span>
-        </div>
-        <div class="sb-btn-row">
-          <button type="button" class="btn-lime" id="uploadTriggerBtn">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>Upload .zip</span>
+  <div class="inapp-banner" id="inAppBanner">
+    <span>Open in Safari / Chrome</span>
+    <div class="inapp-actions">
+      <button type="button" class="inapp-copy" id="copyLinkBtn">Copy Link</button>
+      <button type="button" class="inapp-close" id="dismissBannerBtn" aria-label="Close">✕</button>
+    </div>
+  </div>
+
+  <!-- MAIN 2-COLUMN STUDIO -->
+  <main class="studio-shell">
+    <!-- LEFT: LIVE CANVAS PREVIEW -->
+    <section class="preview-col" aria-label="Preview">
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="reelCanvas" width="1080" height="1920"></canvas>
+      </div>
+
+      <div class="transport-bar">
+        <button type="button" class="play-btn" id="playPauseBtn">
+          <svg id="playIconSvg" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <span id="playBtnText">Pause</span>
+        </button>
+        <button type="button" class="icon-btn" id="replayBtn" aria-label="Replay">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+        <input type="range" class="scrubber" id="timelineScrubber" min="0" max="1000" value="0" aria-label="Timeline" />
+        <span class="timecode" id="timecodeText">0.0s</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: COMPACT CONTROLS STACK -->
+    <aside class="controls-col">
+      <!-- 1. Inline KPI Chips -->
+      <div class="card stats-strip">
+        <div class="kpi-chip"><span class="kpi-lbl">Runs</span><span class="kpi-val" id="statRuns">0</span></div>
+        <div class="kpi-chip"><span class="kpi-lbl">Distance</span><span class="kpi-val" id="statDist">0 km</span></div>
+        <div class="kpi-chip"><span class="kpi-lbl">Time</span><span class="kpi-val" id="statTime">0h</span></div>
+        <div class="kpi-chip"><span class="kpi-lbl">Elev</span><span class="kpi-val" id="statElev">+0m</span></div>
+      </div>
+
+      <!-- 2. Templates Card -->
+      <div class="card">
+        <div class="tpl-row" role="radiogroup" aria-label="Templates">
+          <button type="button" class="tpl-card selected" data-template="cream">
+            <canvas class="tpl-thumb" id="thumbCream" width="80" height="108"></canvas>
+            <span class="tpl-label">Cream</span>
           </button>
-          <button type="button" class="btn-demo-ico" id="demoDataBtn" aria-label="Demo">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <button type="button" class="tpl-card" data-template="sphere">
+            <canvas class="tpl-thumb" id="thumbSphere" width="80" height="108"></canvas>
+            <span class="tpl-label">Sphere</span>
+          </button>
+          <button type="button" class="tpl-card" data-template="overlay">
+            <canvas class="tpl-thumb" id="thumbOverlay" width="80" height="108"></canvas>
+            <span class="tpl-label">Overlay</span>
           </button>
         </div>
-      </div>
 
-      <footer class="sb-footer">
-        <span>madebyLamVu</span>
-        <div class="sb-socials">
-          <a href="https://www.tiktok.com/@huongnoichoisociall" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/></svg>
-          </a>
-          <a href="https://www.instagram.com/lamvu.06/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-          </a>
-        </div>
-      </footer>
-    </aside>
-
-    <!-- CENTER WORKSPACE (#F7F7F7) -->
-    <main class="center-col">
-      <div class="inapp-banner" id="inAppBanner">
-        <span>Open in Safari / Chrome</span>
-        <div class="inapp-actions">
-          <button type="button" class="inapp-copy" id="copyLinkBtn">Copy Link</button>
-          <button type="button" class="inapp-close" id="dismissBannerBtn" aria-label="Close">✕</button>
-        </div>
-      </div>
-
-      <!-- COBALT HERO BANNER (#1C46F5) -->
-      <section class="hero-banner">
-        <div class="hero-top">
-          <div class="hero-badges">
-            <span class="pill-lime" id="heroYearBadge">2026</span>
-            <span class="pill-dark-hero">STRAVA</span>
+        <div class="overlay-box" id="overlayBox">
+          <div class="ov-grid">
+            <button type="button" class="btn-outline" id="uploadBgBtn">Upload BG</button>
+            <button type="button" class="pill-switch" id="keepAudioToggle" aria-pressed="false">Keep audio: OFF</button>
           </div>
-          <div class="hero-right-controls">
-            <button type="button" class="hero-pill-btn" id="heroRatioBtn">9:16</button>
-            <button type="button" class="hero-pill-btn" id="safezoneBtn">Safezone</button>
-            <button type="button" class="hero-pill-btn" id="guideBtn">? Guide</button>
+          <div class="ov-scrub-row">
+            <span>Start</span>
+            <input type="range" id="bgStartScrubber" min="0" max="60" step="0.5" value="0" class="scrubber" aria-label="Start at" />
+            <span id="bgStartVal">0.0s</span>
           </div>
         </div>
+      </div>
 
-        <h1 class="hero-title">LVrunningrecap</h1>
-
-        <div class="hero-bottom">
-          <button type="button" class="hero-upload-pill" id="heroUploadBtn">
-            <span id="heroUploadLabel">Upload export_*.zip</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          </button>
-          <div class="hero-sport-pills" role="group" aria-label="Sport">
+      <!-- 3. Format, Filter & Free Mode -->
+      <div class="card">
+        <div class="mode-row">
+          <button type="button" class="pill-switch active" id="ratioSwitchBtn">9:16</button>
+          <button type="button" class="pill-switch" id="safezoneBtn">Safezone</button>
+          <div class="sport-seg" role="group" aria-label="Sport">
             <button type="button" class="sport-pill active" data-sport="ALL">All</button>
             <button type="button" class="sport-pill" data-sport="RUN">Runs</button>
             <button type="button" class="sport-pill" data-sport="RIDE">Rides</button>
           </div>
+          <button type="button" class="pill-switch" id="freeModeBtn">Free Mode</button>
         </div>
 
-        <!-- Rotating #D2FF52 Circular Stamp -->
-        <button type="button" class="hero-stamp" id="heroStampBtn" aria-label="Export">
-          <svg class="stamp-ring" viewBox="0 0 100 100" aria-hidden="true">
-            <defs>
-              <path id="stampCircle" d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
-            </defs>
-            <text fill="#131313" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="2.4">
-              <textPath href="#stampCircle">EXPORT • 2026 • RECAP • </textPath>
-            </text>
-          </svg>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#131313" stroke-width="2.6"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-        </button>
-      </section>
-
-      <!-- TOP ANALYTICS MATRIX CARD -->
-      <section class="card analytics-card" id="statsSection">
-        <div class="kpi-big-block">
-          <span class="kpi-tag" id="kpiTagLabel">TOTAL KM</span>
-          <div class="kpi-huge tabular" id="kpiBigVal">0</div>
-          <div class="kpi-sub-bar"><div class="kpi-sub-fill" id="kpiBigBar"></div></div>
-        </div>
-
-        <div class="heatmap-wrap">
-          <div class="hm-hdr">
-            <span>12 MONTHS</span>
-            <span id="peakMonthMeta">—</span>
+        <div class="free-bar" id="freeBar">
+          <div class="free-row">
+            <button type="button" class="chip-btn active" data-free-el="dist">Dist</button>
+            <button type="button" class="chip-btn" data-free-el="pace">Pace</button>
+            <button type="button" class="chip-btn" data-free-el="time">Time</button>
+            <button type="button" class="chip-btn" data-free-el="elev">Elev</button>
+            <button type="button" class="chip-btn" data-free-el="route">Route</button>
           </div>
-          <div class="hm-grid" id="heatmapGrid"></div>
-        </div>
-
-        <div class="stat-rows">
-          <div class="srow">
-            <div class="srow-top"><span class="srow-lbl">Runs</span><span class="srow-val" id="statRuns">0</span></div>
-            <div class="srow-track"><div class="srow-fill fill-lime" id="barRuns"></div></div>
-          </div>
-          <div class="srow">
-            <div class="srow-top"><span class="srow-lbl">Distance</span><span class="srow-val" id="statDist">0 km</span></div>
-            <div class="srow-track"><div class="srow-fill fill-cobalt" id="barDist"></div></div>
-          </div>
-          <div class="srow">
-            <div class="srow-top"><span class="srow-lbl">Time</span><span class="srow-val" id="statTime">0h</span></div>
-            <div class="srow-track"><div class="srow-fill fill-dark" id="barTime"></div></div>
-          </div>
-          <div class="srow">
-            <div class="srow-top"><span class="srow-lbl">Elev</span><span class="srow-val" id="statElev">+0m</span></div>
-            <div class="srow-track"><div class="srow-fill fill-lime" id="barElev"></div></div>
+          <div class="free-row">
+            <input type="range" id="freeScale" min="50" max="180" value="100" class="scrubber" aria-label="Scale" />
+            <select id="freeFont" class="free-select" aria-label="Font">
+              <option value="Bricolage Grotesque">Bricolage</option>
+              <option value="Anton">Anton</option>
+              <option value="Oswald">Oswald</option>
+              <option value="Space Mono">Space Mono</option>
+              <option value="IBM Plex Mono">IBM Mono</option>
+            </select>
+            <input type="color" id="freeColor" class="free-color" value="#FFFFFF" aria-label="Color" />
+            <button type="button" class="chip-btn" id="freeUndoBtn">Undo</button>
+            <button type="button" class="chip-btn" id="freeRedoBtn">Redo</button>
+            <button type="button" class="chip-btn" id="freeResetBtn">Reset</button>
           </div>
         </div>
-      </section>
+      </div>
 
-      <!-- MAIN STUDIO ROW -->
-      <section class="studio-row" id="studioSection">
-        <div class="card preview-card">
-          <div class="canvas-stage" id="canvasStage">
-            <canvas id="reelCanvas" width="1080" height="1920"></canvas>
-          </div>
+      <!-- 4. Compact 2x2 Text Inputs -->
+      <div class="card inputs-grid">
+        <input type="text" id="inpName" class="field-input" value="" placeholder="Name" aria-label="Name" autocomplete="off" enterkeyhint="done" />
+        <input type="text" id="inpBadge" class="field-input" value="Half Marathon Finisher" placeholder="Badge" aria-label="Badge" enterkeyhint="done" />
+        <input type="text" id="inpQuote" class="field-input" value="Any run is better than no run." placeholder="Quote" aria-label="Quote" enterkeyhint="done" />
+        <input type="text" id="inpBottom" class="field-input" value="Run, Gym, Badminton & Repeat" placeholder="Bottom" aria-label="Bottom" enterkeyhint="done" />
+      </div>
 
-          <div class="transport-bar">
-            <button type="button" class="play-btn" id="playPauseBtn">
-              <svg id="playIconSvg" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-              <span id="playBtnText">Pause</span>
-            </button>
-            <button type="button" class="icon-btn" id="replayBtn" aria-label="Replay">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-            </button>
-            <input type="range" class="scrubber" id="timelineScrubber" min="0" max="1000" value="0" aria-label="Timeline" />
-            <span class="timecode" id="timecodeText">0.0s</span>
-          </div>
-
-          <!-- FREE MODE CONTROLS -->
-          <div class="free-bar" id="freeBar">
-            <div class="free-row">
-              <button type="button" class="chip-btn active" data-free-el="dist">Dist</button>
-              <button type="button" class="chip-btn" data-free-el="pace">Pace</button>
-              <button type="button" class="chip-btn" data-free-el="time">Time</button>
-              <button type="button" class="chip-btn" data-free-el="elev">Elev</button>
-              <button type="button" class="chip-btn" data-free-el="route">Route</button>
-            </div>
-            <div class="free-row">
-              <input type="range" id="freeScale" min="50" max="180" value="100" class="scrubber" aria-label="Scale" />
-              <select id="freeFont" class="free-select" aria-label="Font">
-                <option value="Bricolage Grotesque">Bricolage</option>
-                <option value="Anton">Anton</option>
-                <option value="Oswald">Oswald</option>
-                <option value="Space Mono">Space Mono</option>
-                <option value="IBM Plex Mono">IBM Mono</option>
-              </select>
-              <input type="color" id="freeColor" class="free-color" value="#FFFFFF" aria-label="Color" />
-              <button type="button" class="chip-btn" id="freeUndoBtn">Undo</button>
-              <button type="button" class="chip-btn" id="freeRedoBtn">Redo</button>
-              <button type="button" class="chip-btn" id="freeResetBtn">Reset</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card templates-col" id="templatesSection">
-          <div class="section-hdr">
-            <h2 class="section-title">Templates</h2>
-            <span class="section-badge" id="specBadge">26s</span>
-          </div>
-
-          <div class="tpl-stack" role="radiogroup" aria-label="Templates">
-            <button type="button" class="tpl-card selected" data-template="cream">
-              <canvas class="tpl-thumb" id="thumbCream" width="80" height="108"></canvas>
-              <div class="tpl-meta">
-                <span class="tpl-label">Cream</span>
-                <span class="tpl-pill"></span>
-              </div>
-            </button>
-
-            <button type="button" class="tpl-card" data-template="sphere">
-              <canvas class="tpl-thumb" id="thumbSphere" width="80" height="108"></canvas>
-              <div class="tpl-meta">
-                <span class="tpl-label">Sphere</span>
-                <span class="tpl-pill"></span>
-              </div>
-            </button>
-
-            <button type="button" class="tpl-card" data-template="overlay">
-              <canvas class="tpl-thumb" id="thumbOverlay" width="80" height="108"></canvas>
-              <div class="tpl-meta">
-                <span class="tpl-label">Overlay</span>
-                <span class="tpl-pill"></span>
-              </div>
-            </button>
-          </div>
-
-          <!-- Overlay Custom Media Controls -->
-          <div class="overlay-box" id="overlayBox">
-            <button type="button" class="btn-outline" id="uploadBgBtn">Upload BG</button>
-            <div class="ov-row">
-              <span>Start at</span>
-              <span class="mono" id="bgStartVal">0.0s</span>
-            </div>
-            <input type="range" id="bgStartScrubber" min="0" max="60" step="0.5" value="0" class="scrubber" aria-label="Start at" />
-            <button type="button" class="pill-switch" id="keepAudioToggle" aria-pressed="false" style="width:100%;">Keep audio: OFF</button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- RIGHT COLUMN (Sticky Controls) -->
-    <aside class="right-col" id="exportSection">
+      <!-- 5. Export Card -->
       <div class="card export-card">
-        <div class="exp-top">
-          <span class="pill-black">EXPORT</span>
-          <span class="exp-dur" id="expDurLabel">26s • 30fps</span>
-        </div>
-
-        <div class="switch-row" style="grid-template-columns:1fr;">
-          <button type="button" class="pill-switch active" id="ratioSwitchBtn">9:16</button>
-        </div>
-
         <div class="exp-prog" id="expProgBox">
           <div class="exp-prog-meta">
             <span id="expStageText">0/795</span>
@@ -1813,51 +1031,32 @@
           </div>
           <div class="exp-track"><div class="exp-fill" id="expBarFill"></div></div>
         </div>
-
-        <button type="button" class="btn-black" id="exportVideoBtn">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="2" y="4" width="15" height="16" rx="2.5"/><polygon points="17 10 22 7 22 17 17 14 17 10"/></svg>
-          <span id="exportBtnLabel">Export Video</span>
-        </button>
-
-        <button type="button" class="btn-ghost" id="exportCoverBtn">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          <span>Cover PNG</span>
-        </button>
-      </div>
-
-      <!-- Compact Placeholder-Only Inputs -->
-      <div class="card inputs-card">
-        <input type="text" id="inpName" class="field-input" value="" placeholder="Name" aria-label="Name" autocomplete="off" enterkeyhint="done" />
-        <input type="text" id="inpQuote" class="field-input" value="Any run is better than no run." placeholder="Quote" aria-label="Quote" enterkeyhint="done" />
-        <input type="text" id="inpBadge" class="field-input" value="Half Marathon Finisher" placeholder="Badge" aria-label="Badge" enterkeyhint="done" />
-        <input type="text" id="inpBottom" class="field-input" value="Run, Gym, Badminton & Repeat" placeholder="Bottom" aria-label="Bottom" enterkeyhint="done" />
+        <div class="exp-btns">
+          <button type="button" class="btn-black" id="exportVideoBtn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="2" y="4" width="15" height="16" rx="2.5"/><polygon points="17 10 22 7 22 17 17 14 17 10"/></svg>
+            <span id="exportBtnLabel">Export Video</span>
+          </button>
+          <button type="button" class="btn-ghost" id="exportCoverBtn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Cover PNG</span>
+          </button>
+        </div>
       </div>
     </aside>
-  </div>
+  </main>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="mobile-nav" aria-label="Mobile Navigation">
-    <button type="button" class="mob-btn active" data-nav="studio">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="2" width="12" height="20" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
-      <span>Studio</span>
-    </button>
-    <button type="button" class="mob-btn" data-nav="templates">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-      <span>Templates</span>
-    </button>
-    <button type="button" class="mob-btn" data-nav="free">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
-      <span>Free</span>
-    </button>
-    <button type="button" class="mob-btn" data-nav="stats">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      <span>Stats</span>
-    </button>
-    <button type="button" class="mob-btn" data-nav="export">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      <span>Export</span>
-    </button>
-  </nav>
+  <!-- Minimal Footer -->
+  <footer class="site-footer">
+    <span>madebyLamVu</span>
+    <div class="footer-socials">
+      <a href="https://www.tiktok.com/@huongnoichoisociall" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/></svg>
+      </a>
+      <a href="https://www.instagram.com/lamvu.06/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+      </a>
+    </div>
+  </footer>
 
   <!-- Strava Archive Guide Modal -->
   <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
@@ -1865,7 +1064,7 @@
       <div class="modal-hdr">
         <button type="button" class="chip-btn" id="guideBackBtn">← Back</button>
         <span class="pill-black">LVrunningrecap</span>
-        <button type="button" class="cal-btn" id="guideCloseBtn" aria-label="Close">✕</button>
+        <button type="button" class="modal-close-btn" id="guideCloseBtn" aria-label="Close">✕</button>
       </div>
       <h2 class="guide-title" id="guideModalTitle">How to get your archive from Strava</h2>
       <p class="guide-lead">You ask for it on Strava's site, and Strava emails you a link. Sometimes it takes minutes, sometimes a few hours.</p>
@@ -1918,7 +1117,7 @@
     <div class="modal-card">
       <div class="modal-hdr">
         <span class="pill-black" id="resultFormatTag">MP4 READY</span>
-        <button type="button" class="cal-btn" id="closeModalBtn" aria-label="Close">✕</button>
+        <button type="button" class="modal-close-btn" id="closeModalBtn" aria-label="Close">✕</button>
       </div>
       <video id="resultVideo" class="modal-video" controls playsinline loop></video>
       <div class="modal-actions">
@@ -1999,7 +1198,6 @@
           canvas.height = h;
         }
         stage.classList.toggle("ratio-34", state.aspect === "3:4");
-        document.getElementById("heroRatioBtn").textContent = state.aspect;
         document.getElementById("ratioSwitchBtn").textContent = state.aspect;
       }
 
@@ -2221,7 +1419,7 @@
         el.textContent = msg;
         if (statusResetTimer) clearTimeout(statusResetTimer);
         statusResetTimer = setTimeout(() => {
-          el.textContent = state.isDemo ? "Demo" : "Ready";
+          el.textContent = state.isDemo ? "DEMO" : "READY";
         }, ms);
       }
 
@@ -2410,7 +1608,7 @@
             state.yearFilter = years.includes(2026) ? "2026" : String(years[0]);
             sel.value = state.yearFilter;
             applyFilters();
-            statusEl.textContent = "Ready";
+            statusEl.textContent = "READY";
             console.log("[LVUP] Import complete. Years:", years, "| Active year:", state.yearFilter);
           } else {
             flashStatus("0 rows", 5000);
@@ -2476,48 +1674,12 @@
       }
 
       function updateDashboardUI(t) {
-        document.getElementById("heroYearBadge").textContent = state.yearFilter === "ALL" ? "ALL" : state.yearFilter;
-        document.getElementById("statusText").textContent = state.isDemo ? "Demo" : "Ready";
-        document.getElementById("statusCount").textContent = String(t.count);
+        document.getElementById("statusText").textContent = state.isDemo ? "DEMO" : "READY";
         document.getElementById("statusDot").classList.toggle("demo", state.isDemo);
-        document.getElementById("heroUploadLabel").textContent = state.isDemo ? "Upload export_*.zip" : `${t.count} Activities Loaded`;
-
-        document.getElementById("kpiTagLabel").textContent = state.units === "mi" ? "TOTAL MI" : "TOTAL KM";
-        document.getElementById("kpiBigVal").textContent = formatDistNum(t.distKm);
-        document.getElementById("kpiBigBar").style.width = `${Math.min(100, (t.distKm / 1500) * 100)}%`;
-
         document.getElementById("statRuns").textContent = String(t.count);
         document.getElementById("statDist").textContent = formatDist(t.distKm);
         document.getElementById("statTime").textContent = formatTime(t.timeSec);
         document.getElementById("statElev").textContent = `+${Math.round(t.elevM)}m`;
-
-        document.getElementById("barRuns").style.width = `${Math.min(100, (t.count / 200) * 100)}%`;
-        document.getElementById("barDist").style.width = `${Math.min(100, (t.distKm / 1500) * 100)}%`;
-        document.getElementById("barTime").style.width = `${Math.min(100, (t.timeSec / (150 * 3600)) * 100)}%`;
-        document.getElementById("barElev").style.width = `${Math.min(100, (t.elevM / 12000) * 100)}%`;
-
-        // 12-Month Heatmap Grid
-        const maxM = Math.max(1, ...t.byMonth.map((m) => m.distKm));
-        document.getElementById("peakMonthMeta").textContent = `${MONTHS[t.peakMonthIdx]} ${formatDistNum(t.byMonth[t.peakMonthIdx].distKm)}${state.units}`;
-        const grid = document.getElementById("heatmapGrid");
-        grid.innerHTML = "";
-        t.byMonth.forEach((m, idx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "hm-cell";
-          const ratio = m.distKm / maxM;
-          if (idx === t.peakMonthIdx && m.distKm > 0) btn.classList.add("peak");
-          else if (ratio > 0.72) btn.classList.add("lvl-3");
-          else if (ratio > 0.42) btn.classList.add("lvl-2");
-          else if (ratio > 0.08) btn.classList.add("lvl-1");
-          if (state.selectedMonth === idx) btn.classList.add("selected");
-          btn.innerHTML = `<span class="hm-m">${MONTHS[idx]}</span><span class="hm-v">${formatDistNum(m.distKm)}</span>`;
-          btn.addEventListener("click", () => {
-            state.selectedMonth = state.selectedMonth === idx ? null : idx;
-            updateDashboardUI(t);
-          });
-          grid.appendChild(btn);
-        });
       }
 
       // Draw Route Helper
@@ -3275,26 +2437,15 @@
       }
 
       // Event Wiring
-      function setNav(nav) {
-        document.querySelectorAll("[data-nav]").forEach((b) => b.classList.toggle("active", b.dataset.nav === nav));
-        state.freeMode = nav === "free";
+      document.getElementById("freeModeBtn").addEventListener("click", (e) => {
+        state.freeMode = !state.freeMode;
+        e.currentTarget.classList.toggle("active", state.freeMode);
         document.getElementById("freeBar").classList.toggle("show", state.freeMode);
-        const targetMap = {
-          studio: "studioSection",
-          templates: "templatesSection",
-          free: "studioSection",
-          stats: "statsSection",
-          export: "exportSection",
-        };
-        const el = document.getElementById(targetMap[nav]);
-        if (el && window.innerWidth <= 1180) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-
-      document.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => setNav(b.dataset.nav)));
+      });
 
       // Drag/Drop & Upload
       const fileInput = document.getElementById("fileInput");
-      ["uploadTriggerBtn", "heroUploadBtn"].forEach((id) => document.getElementById(id).addEventListener("click", () => fileInput.click()));
+      document.getElementById("uploadTriggerBtn").addEventListener("click", () => fileInput.click());
       fileInput.addEventListener("change", (e) => { handleFiles(e.target.files); fileInput.value = ""; });
 
       const dz = document.getElementById("dropzone");
@@ -3341,6 +2492,7 @@
         state.template = b.dataset.template;
         state.freeMode = false;
         document.getElementById("freeBar").classList.remove("show");
+        document.getElementById("freeModeBtn").classList.remove("active");
         document.querySelectorAll("[data-template]").forEach((x) => x.classList.toggle("selected", x.dataset.template === state.template));
         document.getElementById("overlayBox").classList.toggle("show", state.template === "overlay");
         state.currentTime = 0;
@@ -3351,7 +2503,6 @@
         state.aspect = state.aspect === "9:16" ? "3:4" : "9:16";
         syncCanvasSize();
       }
-      document.getElementById("heroRatioBtn").addEventListener("click", toggleAspect);
       document.getElementById("ratioSwitchBtn").addEventListener("click", toggleAspect);
 
       document.getElementById("safezoneBtn").addEventListener("click", (e) => {
@@ -3466,7 +2617,6 @@
 
       // Export & Modal & In-App Banner
       document.getElementById("exportVideoBtn").addEventListener("click", exportVideo);
-      document.getElementById("heroStampBtn").addEventListener("click", exportVideo);
       document.getElementById("exportCoverBtn").addEventListener("click", exportCoverPng);
       document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("resultModal").classList.remove("show"));
       document.getElementById("modalDownloadBtn").addEventListener("click", () => {
